@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from upb_assistant.ingestion.html_parser import compute_content_hash, parse_html
+
+FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
 
 def test_parse_html_cleans_noise_keeps_sentences_and_extracts_nav_links():
@@ -122,3 +126,32 @@ def test_compute_content_hash_depends_only_on_clean_text():
     assert page_a.content_hash == compute_content_hash("Academic Calendar")
     assert page_a.content_hash == page_b.content_hash
     assert page_a.content_hash != page_c.content_hash
+
+
+def test_parse_html_real_wiki_fixture():
+    raw_html = (FIXTURES_DIR / "wiki_mfa.html").read_bytes()
+
+    page = parse_html(raw_html, "https://wiki.unipb.pt/en/ccom/public/MFA")
+
+    assert page.title == "How to setup MFA | wiki"
+    assert page.language == "en"
+    assert len(page.text) > 5000
+    assert "Multi-Factor Authentication (MFA) Setup Guide" in page.text
+    assert "Recovery Authentication Codes" in page.text
+    assert len(page.content_hash) == 64
+    assert len(page.links) > 0
+    assert all(link.startswith(("http://", "https://")) for link in page.links)
+
+
+def test_parse_html_real_ese_fixture():
+    raw_html = (FIXTURES_DIR / "ese_home.html").read_bytes()
+
+    page = parse_html(raw_html, "https://ese.ipb.pt/")
+
+    assert page.title == "Escola Superior de Educação - Home"
+    assert page.language == "pt"
+    assert len(page.text) > 500
+    assert "Estudar na ESE" in page.text
+    assert len(page.content_hash) == 64
+    assert len(page.links) > 10
+    assert all(link.startswith(("http://", "https://")) for link in page.links)

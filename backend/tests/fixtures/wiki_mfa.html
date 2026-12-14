@@ -1,0 +1,427 @@
+<!DOCTYPE html><html lang="en"><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta charset="UTF-8"><meta name="viewport" content="user-scalable=yes, width=device-width, initial-scale=1, maximum-scale=5"><meta name="theme-color" content="#1976d2"><meta name="msapplication-TileColor" content="#1976d2"><meta name="msapplication-TileImage" content="/_assets/favicons/mstile-150x150.png"><title>How to setup MFA | wiki</title><meta name="description" content="It is very easy if you follow the tutorial step by step"><meta property="og:title" content="How to setup MFA"><meta property="og:type" content="website"><meta property="og:description" content="It is very easy if you follow the tutorial step by step"><meta property="og:image"><meta property="og:url" content="https://wiki.ipb.pt/en/ccom/public/MFA"><meta property="og:site_name" content="wiki"><link rel="apple-touch-icon" sizes="180x180" href="/_assets/favicons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/_assets/favicons/android-chrome-192x192.png"><link rel="icon" type="image/png" sizes="32x32" href="/_assets/favicons/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/_assets/favicons/favicon-16x16.png"><link rel="mask-icon" href="/_assets/favicons/safari-pinned-tab.svg" color="#1976d2"><link rel="manifest" href="/_assets/manifest.json"><script>var siteConfig = {"title":"wiki","theme":"default","darkMode":false,"tocPosition":"off","lang":"en","rtl":false,"company":"Universidade Politécnica de Bragança","contentLicense":"","footerOverride":"","logoUrl":"/wiki_icon-02.png"}
+var siteLangs = [{"code":"en","name":"English"},{"code":"pt","name":"português"}]
+</script><link type="text/css" rel="stylesheet" href="/_assets/css/app.c27e0b7f301ce065d2ae.css"><script type="text/javascript" src="/_assets/js/runtime.js?1742780132"></script><script type="text/javascript" src="/_assets/js/app.js?1742780132"></script><style>
+:root {
+  /* Cores institucionais */
+  --ipb-cor-interface: #2e2c2c;
+  --upb-cor-principal: #9F1635;
+  --upb-cor-hover: #751027;
+  --cor-texto-normal: #000000;
+}
+
+/* =========================================================
+   Interface Wiki.js: cabeçalho e barra lateral
+   ========================================================= */
+
+/* Barra superior */
+#app.v-application header.nav-header-inner,
+#app.v-application .nav-header-inner .v-toolbar__content {
+  background-color: var(--ipb-cor-interface) !important;
+}
+
+/* Elementos de interface com a classe Vuetify "primary" */
+#app.v-application .primary {
+  background-color: var(--ipb-cor-interface) !important;
+  border-color: var(--ipb-cor-interface) !important;
+}
+
+/* Barra lateral: variantes Vuetify */
+#app.v-application .blue.darken-1,
+#app.v-application .blue.darken-2,
+#app.v-application .blue.darken-3 {
+  background-color: var(--ipb-cor-interface) !important;
+  border-color: var(--ipb-cor-interface) !important;
+}
+
+/* Texto branco no cabeçalho e barra lateral */
+#app.v-application header.nav-header-inner,
+#app.v-application header.nav-header-inner *,
+#app.v-application .blue.darken-1 *,
+#app.v-application .blue.darken-2 *,
+#app.v-application .blue.darken-3 * {
+  color: #ffffff !important;
+}
+
+/* =========================================================
+   Cabeçalho de cada página: título e descrição curta
+   ========================================================= */
+
+/* Título e descrição apresentados automaticamente pelo Wiki.js */
+#app.v-application .container.grey.pa-0.container--fluid.lighten-4,
+#app.v-application .container.grey.pa-0.container--fluid.lighten-4 * {
+  color: var(--upb-cor-principal) !important;
+}
+
+/* =========================================================
+   Conteúdo das páginas
+   ========================================================= */
+
+/* Títulos H1 a H6 escritos no conteúdo Markdown/HTML */
+#app.v-application .v-main .contents h1,
+#app.v-application .v-main .contents h2,
+#app.v-application .v-main .contents h3,
+#app.v-application .v-main .contents h4,
+#app.v-application .v-main .contents h5,
+#app.v-application .v-main .contents h6 {
+  color: var(--upb-cor-principal) !important;
+}
+
+/* Texto normal dos parágrafos */
+#app.v-application .v-main .contents p {
+  color: var(--cor-texto-normal) !important;
+}
+
+/* Links existentes no conteúdo das páginas */
+#app.v-application .v-main .contents a,
+#app.v-application .v-main .contents a:visited {
+  color: var(--upb-cor-principal) !important;
+}
+
+/* Links: realce com rato ou teclado */
+#app.v-application .v-main .contents a:hover,
+#app.v-application .v-main .contents a:focus {
+  color: var(--upb-cor-hover) !important;
+  text-decoration: underline;
+}
+</style></head><body><div id="root"><page locale="en" path="ccom/public/MFA" title="How to setup MFA" description="It is very easy if you follow the tutorial step by step" :tags="[]" created-at="2025-11-25T16:58:23.987Z" updated-at="2026-08-18T14:44:09.983Z" author-name="Shahadat Hossain" :author-id="9" editor="markdown" :is-published="true" toc="W3sidGl0bGUiOiJJRC5VTklQQi5QVCA6OiBNdWx0aS1GYWN0b3IgQXV0aGVudGljYXRpb24gKE1GQSkgU2V0dXAgR3VpZGUiLCJhbmNob3IiOiIjaWR1bmlwYnB0LW11bHRpLWZhY3Rvci1hdXRoZW50aWNhdGlvbi1tZmEtc2V0dXAtZ3VpZGUiLCJjaGlsZHJlbiI6W3sidGl0bGUiOiJUYWJsZSBvZiBDb250ZW50cyIsImFuY2hvciI6IiN0YWJsZS1vZi1jb250ZW50cyIsImNoaWxkcmVuIjpbXX0seyJ0aXRsZSI6IkludHJvZHVjdGlvbiIsImFuY2hvciI6IiNpbnRyb2R1Y3Rpb24iLCJjaGlsZHJlbiI6W119LHsidGl0bGUiOiJXaHkgTXVsdGktRmFjdG9yIEF1dGhlbnRpY2F0aW9uPyIsImFuY2hvciI6IiN3aHktbXVsdGktZmFjdG9yLWF1dGhlbnRpY2F0aW9uIiwiY2hpbGRyZW4iOltdfV19LHsidGl0bGUiOiJRdWljayBTdW1tYXJ5IiwiYW5jaG9yIjoiI3F1aWNrLXN1bW1hcnkiLCJjaGlsZHJlbiI6W119LHsidGl0bGUiOiJTdGVwLWJ5LXN0ZXAgYWN0aXZhdGlvbiIsImFuY2hvciI6IiNzdGVwLWJ5LXN0ZXAtYWN0aXZhdGlvbiIsImNoaWxkcmVuIjpbeyJ0aXRsZSI6IkdldHRpbmcgU3RhcnRlZCIsImFuY2hvciI6IiNnZXR0aW5nLXN0YXJ0ZWQiLCJjaGlsZHJlbiI6W119LHsidGl0bGUiOiJJbml0aWFsIExvZ2luIGFuZCBPVFAgU2V0dXAiLCJhbmNob3IiOiIjaW5pdGlhbC1sb2dpbi1hbmQtb3RwLXNldHVwIiwiY2hpbGRyZW4iOlt7InRpdGxlIjoiRmlyc3QtVGltZSBMb2dpbiIsImFuY2hvciI6IiNmaXJzdC10aW1lLWxvZ2luIiwiY2hpbGRyZW4iOltdfSx7InRpdGxlIjoiU3RlcC1ieS1TdGVwIE9UUCBDb25maWd1cmF0aW9uIiwiYW5jaG9yIjoiI3N0ZXAtYnktc3RlcC1vdHAtY29uZmlndXJhdGlvbiIsImNoaWxkcmVuIjpbeyJ0aXRsZSI6IlN0ZXAgMTogSW5zdGFsbCBhbiBBdXRoZW50aWNhdG9yIEFwcCIsImFuY2hvciI6IiNzdGVwLTEtaW5zdGFsbC1hbi1hdXRoZW50aWNhdG9yLWFwcCIsImNoaWxkcmVuIjpbXX0seyJ0aXRsZSI6IlN0ZXAgMjogU2NhbiB0aGUgUVIgQ29kZSIsImFuY2hvciI6IiNzdGVwLTItc2Nhbi10aGUtcXItY29kZSIsImNoaWxkcmVuIjpbXX0seyJ0aXRsZSI6IlN0ZXAgMzogRW50ZXIgdGhlIE9uZS1UaW1lIENvZGUiLCJhbmNob3IiOiIjc3RlcC0zLWVudGVyLXRoZS1vbmUtdGltZS1jb2RlIiwiY2hpbGRyZW4iOltdfV19XX0seyJ0aXRsZSI6IkFkZGl0aW9uYWwgTUZBIE9wdGlvbnMiLCJhbmNob3IiOiIjYWRkaXRpb25hbC1tZmEtb3B0aW9ucyIsImNoaWxkcmVuIjpbeyJ0aXRsZSI6IlBhc3NrZXkgKFBhc3N3b3JkbGVzcyBBdXRoZW50aWNhdGlvbikiLCJhbmNob3IiOiIjcGFzc2tleS1wYXNzd29yZGxlc3MtYXV0aGVudGljYXRpb24iLCJjaGlsZHJlbiI6W3sidGl0bGUiOiJXaGF0IEFyZSBQYXNza2V5cz8iLCJhbmNob3IiOiIjd2hhdC1hcmUtcGFzc2tleXMiLCJjaGlsZHJlbiI6W119LHsidGl0bGUiOiJTZXR0aW5nIFVwIGEgUGFzc2tleSIsImFuY2hvciI6IiNzZXR0aW5nLXVwLWEtcGFzc2tleSIsImNoaWxkcmVuIjpbXX0seyJ0aXRsZSI6IlVzaW5nIEdvb2dsZSBQYXNzd29yZCBNYW5hZ2VyIChSZWNvbW1lbmRlZCkiLCJhbmNob3IiOiIjdXNpbmctZ29vZ2xlLXBhc3N3b3JkLW1hbmFnZXItcmVjb21tZW5kZWQiLCJjaGlsZHJlbiI6W3sidGl0bGUiOiJXaHkgQ2hvb3NlIEdvb2dsZSBQYXNzd29yZCBNYW5hZ2VyPyIsImFuY2hvciI6IiN3aHktY2hvb3NlLWdvb2dsZS1wYXNzd29yZC1tYW5hZ2VyIiwiY2hpbGRyZW4iOltdfSx7InRpdGxlIjoiU2V0dGluZyBVcCB3aXRoIEdvb2dsZSBQYXNzd29yZCBNYW5hZ2VyIiwiYW5jaG9yIjoiI3NldHRpbmctdXAtd2l0aC1nb29nbGUtcGFzc3dvcmQtbWFuYWdlciIsImNoaWxkcmVuIjpbXX0seyJ0aXRsZSI6IkFjY2Vzc2luZyBZb3VyIFBhc3NrZXlzIiwiYW5jaG9yIjoiI2FjY2Vzc2luZy15b3VyLXBhc3NrZXlzIiwiY2hpbGRyZW4iOltdfV19LHsidGl0bGUiOiJVc2luZyBCaXR3YXJkZW4gdG8gU3RvcmUgUGFzc2tleXMgKEFsdGVybmF0aXZlIE9wdGlvbikiLCJhbmNob3IiOiIjdXNpbmctYml0d2FyZGVuLXRvLXN0b3JlLXBhc3NrZXlzLWFsdGVybmF0aXZlLW9wdGlvbiIsImNoaWxkcmVuIjpbeyJ0aXRsZSI6Ikluc3RhbGxpbmcgQml0d2FyZGVuIEJyb3dzZXIgRXh0ZW5zaW9uIChDaHJvbWUpIiwiYW5jaG9yIjoiI2luc3RhbGxpbmctYml0d2FyZGVuLWJyb3dzZXItZXh0ZW5zaW9uLWNocm9tZSIsImNoaWxkcmVuIjpbXX0seyJ0aXRsZSI6IlVzaW5nIEJpdHdhcmRlbiBmb3IgUGFzc2tleXMiLCJhbmNob3IiOiIjdXNpbmctYml0d2FyZGVuLWZvci1wYXNza2V5cyIsImNoaWxkcmVuIjpbXX1dfSx7InRpdGxlIjoiVXNpbmcgYSBVU0IgU2VjdXJpdHkgS2V5IChIYXJkd2FyZSBPcHRpb24pIiwiYW5jaG9yIjoiI3VzaW5nLWEtdXNiLXNlY3VyaXR5LWtleS1oYXJkd2FyZS1vcHRpb24iLCJjaGlsZHJlbiI6W3sidGl0bGUiOiJTZXR0aW5nIFVwIGEgVVNCIFNlY3VyaXR5IEtleSIsImFuY2hvciI6IiNzZXR0aW5nLXVwLWEtdXNiLXNlY3VyaXR5LWtleSIsImNoaWxkcmVuIjpbXX1dfSx7InRpdGxlIjoiU2lnbmluZyBJbiB3aXRoIGEgUGFzc2tleSIsImFuY2hvciI6IiNzaWduaW5nLWluLXdpdGgtYS1wYXNza2V5IiwiY2hpbGRyZW4iOltdfV19XX0seyJ0aXRsZSI6Ik1hbmFnaW5nIFlvdXIgU2VjdXJpdHkgU2V0dGluZ3MiLCJhbmNob3IiOiIjbWFuYWdpbmcteW91ci1zZWN1cml0eS1zZXR0aW5ncyIsImNoaWxkcmVuIjpbeyJ0aXRsZSI6IkFjY2Vzc2luZyBZb3VyIFNlY3VyaXR5IFNldHRpbmdzIiwiYW5jaG9yIjoiI2FjY2Vzc2luZy15b3VyLXNlY3VyaXR5LXNldHRpbmdzIiwiY2hpbGRyZW4iOltdfSx7InRpdGxlIjoiQmVzdCBQcmFjdGljZXMiLCJhbmNob3IiOiIjYmVzdC1wcmFjdGljZXMiLCJjaGlsZHJlbiI6W119XX0seyJ0aXRsZSI6IlRyb3VibGVzaG9vdGluZyIsImFuY2hvciI6IiN0cm91Ymxlc2hvb3RpbmciLCJjaGlsZHJlbiI6W3sidGl0bGUiOiJMb3N0IEFjY2VzcyB0byBBdXRoZW50aWNhdG9yIEFwcCIsImFuY2hvciI6IiNsb3N0LWFjY2Vzcy10by1hdXRoZW50aWNhdG9yLWFwcCIsImNoaWxkcmVuIjpbXX0seyJ0aXRsZSI6IlBhc3NrZXkgTm90IFdvcmtpbmciLCJhbmNob3IiOiIjcGFzc2tleS1ub3Qtd29ya2luZyIsImNoaWxkcmVuIjpbXX0seyJ0aXRsZSI6Ik5lZWQgSGVscD8iLCJhbmNob3IiOiIjbmVlZC1oZWxwIiwiY2hpbGRyZW4iOltdfV19LHsidGl0bGUiOiJTdW1tYXJ5IiwiYW5jaG9yIjoiI3N1bW1hcnkiLCJjaGlsZHJlbiI6W119XX1d" :page-id="20" sidebar="W3siaSI6InNkaS0xIiwiayI6ImhlYWRlciIsImwiOiJNVUxUSS1GQUNUT1IgQVVUSEVOVElDQVRJT04gKE1GQSkiLCJjIjpudWxsLCJ5IjpudWxsLCJ0IjpudWxsfSx7ImkiOiJzZGktMiIsImsiOiJsaW5rIiwibCI6IklQQiBTZXJ2aWNlcyAoSUQuaXBiLnB0KSIsImMiOiJtZGktY2hldnJvbi1yaWdodCIsInkiOiJwYWdlIiwidCI6Ii9lbi9jY29tL3B1YmxpYy9NRkEifSx7ImkiOiJzZGktMyIsImsiOiJsaW5rIiwibCI6Ik1pY3Jvc29mdCAzNjUgU2VydmljZXMiLCJjIjoibWRpLWNoZXZyb24tcmlnaHQiLCJ5IjoicGFnZSIsInQiOiIvZW4vY2NvbS9wdWJsaWMvTUZBLU1pY3Jvc29mdCJ9LHsiaSI6InNkaS00IiwiayI6ImRpdmlkZXIiLCJsIjpudWxsLCJjIjpudWxsLCJ5IjpudWxsLCJ0IjpudWxsfSx7ImkiOiJzZGktNSIsImsiOiJoZWFkZXIiLCJsIjoiRElHSVRBTCBDRVJUSUZJQ0FURVMiLCJjIjpudWxsLCJ5IjpudWxsLCJ0IjpudWxsfSx7ImkiOiJzZGktNiIsImsiOiJsaW5rIiwibCI6IlBlcnNvbmFsIERpZ2l0YWwgQ2VydGlmaWNhdGUiLCJjIjoibWRpLWNoZXZyb24tcmlnaHQiLCJ5IjoicGFnZSIsInQiOiIvcHQvY2NvbS9wdWJsaWMvQ2VydGlmaWNhdGVzL1BlcnNvbmFsIn1d" nav-mode="MIXED" effective-permissions="eyJjb21tZW50cyI6eyJyZWFkIjpmYWxzZSwid3JpdGUiOmZhbHNlLCJtYW5hZ2UiOmZhbHNlfSwiaGlzdG9yeSI6eyJyZWFkIjpmYWxzZX0sInNvdXJjZSI6eyJyZWFkIjpmYWxzZX0sInBhZ2VzIjp7InJlYWQiOnRydWUsIndyaXRlIjpmYWxzZSwibWFuYWdlIjpmYWxzZSwiZGVsZXRlIjpmYWxzZSwic2NyaXB0IjpmYWxzZSwic3R5bGUiOmZhbHNlfSwic3lzdGVtIjp7Im1hbmFnZSI6ZmFsc2V9fQ==" edit-shortcuts="eyJlZGl0RmFiIjp0cnVlLCJlZGl0TWVudUJhciI6ZmFsc2UsImVkaXRNZW51QnRuIjp0cnVlLCJlZGl0TWVudUV4dGVybmFsQnRuIjp0cnVlLCJlZGl0TWVudUV4dGVybmFsTmFtZSI6IkdpdEh1YiIsImVkaXRNZW51RXh0ZXJuYWxJY29uIjoibWRpLWdpdGh1YiIsImVkaXRNZW51RXh0ZXJuYWxVcmwiOiJodHRwczovL2dpdGh1Yi5jb20vb3JnL3JlcG8vYmxvYi9tYWluL3tmaWxlbmFtZX0ifQ==" filename="en/ccom/public/MFA.md"><template slot="contents"><div><h1 class="toc-header" id="idunipbpt-multi-factor-authentication-mfa-setup-guide"><a href="#idunipbpt-multi-factor-authentication-mfa-setup-guide" class="toc-anchor">¶</a> <a class="is-external-link" href="http://ID.UNIPB.PT">ID.UNIPB.PT</a> :: Multi-Factor Authentication (MFA) Setup Guide</h1>
+<h2 class="toc-header" id="table-of-contents"><a href="#table-of-contents" class="toc-anchor">¶</a> Table of Contents</h2>
+<ul>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#why-multi-factor-authentication">Why Multi-Factor Authentication?</a></li>
+<li><a href="#quick-summary">Quick Summary</a></li>
+<li><a href="#getting-started">Getting Started</a></li>
+<li><a href="#initial-login-and-otp-setup">Initial Login and OTP Setup</a></li>
+<li><a href="#additional-mfa-options">Additional MFA Options</a>
+<ul>
+<li><a href="#recovery-authentication-codes">Recovery Authentication Codes</a></li>
+<li><a href="#passkey-passwordless-authentication">Passkey (Passwordless Authentication)</a></li>
+</ul>
+</li>
+<li><a href="#managing-your-security-settings">Managing Your Security Settings</a></li>
+</ul>
+<hr>
+<h2 class="toc-header" id="introduction"><a href="#introduction" class="toc-anchor">¶</a> Introduction</h2>
+<p>This tutorial will guide you through setting up Multi-Factor Authentication (MFA) for your account at <strong><a class="is-external-link" href="http://id.unipb.pt">id.unipb.pt</a></strong>. When you access this portal, you'll be redirected to the <strong>Account Console</strong> where you can secure your account using multiple authentication methods.</p>
+<hr>
+<h2 class="toc-header" id="why-multi-factor-authentication"><a href="#why-multi-factor-authentication" class="toc-anchor">¶</a> Why Multi-Factor Authentication?</h2>
+<p>Multi-Factor Authentication adds an extra layer of security to your account by requiring more than just a password. This protects your account from unauthorized access, even if someone obtains your password. With MFA enabled, attackers would also need access to your authentication device, making your account significantly more secure.</p>
+<p>Using this feature requires the use of a personal smartphone to perform a second account access verification through an OTP (One-Time Password) mechanism.</p>
+<hr>
+<h1 class="toc-header" id="quick-summary"><a href="#quick-summary" class="toc-anchor">¶</a> Quick Summary</h1>
+<p>Sequence of <strong>steps you need to follow to activate multifactor authentication</strong> when accessing UPB's electronic services:</p>
+<ol>
+<li>Install an authenticator app on your Android or iOS mobile device (e.g., Microsoft Authenticator, Google Authenticator, or FreeOTP)</li>
+<li>Access <strong><a class="is-external-link" href="https://id.unipb.pt">id.unipb.pt</a></strong> in your browser and authenticate with your UPB credentials</li>
+<li>On your first access to this platform, you will be prompted to <strong>Configure Mobile Authenticator (Required)</strong></li>
+<li>With the authenticator app installed on your mobile device, look for the option to read a new QR code and then point the camera to read the QR code displayed in the browser</li>
+<li>After reading the QR code, the authenticator app adds a new entry with a name of the type "<strong>ccom:<em>my_username</em></strong>". Clicking on this entry will display a 6-digit code. Enter this <strong>Unique Code</strong> in the "<strong>Authentication Code</strong>" field on the page opened in your browser. Set a name for the device in the <strong>Device Name</strong> field. Press <strong>Confirm</strong> to complete the process.</li>
+<li>Now you have completed all the necessary configuration.</li>
+<li>From now on, <strong>whenever you authenticate to UPB's electronic services, you will use your username, the corresponding password, and the One-Time Password (OTP) code (the 6-digit code) that you obtain at that moment from the authenticator configured on your smartphone</strong>.</li>
+</ol>
+<blockquote>
+<p><strong>IMPORTANT NOTES</strong>:</p>
+<ul>
+<li><strong>The QR code is only displayed when you configure/activate multifactor authentication.</strong> After the configuration is complete, <strong>to authenticate to UPB services you will only use the 6-digit code generated at the moment by the entry added in the authenticator</strong>.</li>
+<li><strong>After completing the configuration/activation of multifactor authentication, do not delete the entry you added or uninstall the Authenticator!</strong></li>
+<li><strong>A new OTP code is automatically generated for each authentication interaction</strong> (valid for 30 seconds), therefore, every time you authenticate to an UPB electronic service, you must open the authenticator application you configured on your mobile device and, by clicking or viewing the configured entry (identified by "<strong>ccom:<em>my_username</em></strong>"), <strong>obtain the 6-digit code displayed there</strong>.</li>
+</ul>
+</blockquote>
+<p><strong>If you encountered any difficulties following the steps described above, you can continue with the rest of the tutorial, which explains each step in more detail.</strong></p>
+<p><strong>If, on the other hand, you successfully reached the end of step 6 above, you can complete your setup here.</strong></p>
+<h1 class="toc-header" id="step-by-step-activation"><a href="#step-by-step-activation" class="toc-anchor">¶</a> Step-by-step activation</h1>
+<h2 class="toc-header" id="getting-started"><a href="#getting-started" class="toc-anchor">¶</a> Getting Started</h2>
+<ol>
+<li>Navigate to <strong><a class="is-external-link" href="https://id.unipb.pt">id.unipb.pt</a></strong> in your web browser</li>
+<li>You will be automatically redirected to the <strong>Account Console</strong> login page</li>
+<li>Enter your <strong>username</strong> (ex: a417..)**</li>
+</ol>
+<hr>
+<h2 class="toc-header" id="initial-login-and-otp-setup"><a href="#initial-login-and-otp-setup" class="toc-anchor">¶</a> Initial Login and OTP Setup</h2>
+<h3 class="toc-header" id="first-time-login"><a href="#first-time-login" class="toc-anchor">¶</a> First-Time Login</h3>
+<p>When logging in for the first time, you'll be prompted to complete the following steps:</p>
+<ol>
+<li>
+<p><strong>Enter Your Password</strong></p>
+<ul>
+<li>After entering your username, provide your password</li>
+<li>Click <strong>Sign In</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>Mobile Authenticator Setup (Mandatory)</strong></p>
+<p>You will see the following screen:<br>
+<img alt="otpform.png" src="/otpform.png"></p>
+</li>
+</ol>
+<h3 class="toc-header" id="step-by-step-otp-configuration"><a href="#step-by-step-otp-configuration" class="toc-anchor">¶</a> Step-by-Step OTP Configuration</h3>
+<h4 class="toc-header" id="step-1-install-an-authenticator-app"><a href="#step-1-install-an-authenticator-app" class="toc-anchor">¶</a> Step 1: Install an Authenticator App</h4>
+<p>Choose and install one of the following applications on your mobile device:</p>
+<ul>
+<li><strong>FreeOTP</strong> (Open source option)</li>
+<li><strong>Microsoft Authenticator</strong> (Recommended)</li>
+<li><strong>Google Authenticator</strong> (Recommended)</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> Microsoft Authenticator and Google Authenticator are the most widely used and reliable options. Both are available for free on:</p>
+<ul>
+<li><a class="is-external-link" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2">Google Authenticator</a> (Android)</li>
+<li><a class="is-external-link" href="https://play.google.com/store/apps/details?id=com.azure.authenticator">Microsoft Authenticator</a> (Android)</li>
+<li><a class="is-external-link" href="https://apps.apple.com/us/app/google-authenticator/id388497605">Google Authenticator</a> (iOS)</li>
+<li><a class="is-external-link" href="https://apps.apple.com/us/app/microsoft-authenticator/id983156458">Microsoft Authenticator</a> (iOS)</li>
+</ul>
+</blockquote>
+<h4 class="toc-header" id="step-2-scan-the-qr-code"><a href="#step-2-scan-the-qr-code" class="toc-anchor">¶</a> Step 2: Scan the QR Code</h4>
+<blockquote>
+<p><strong>IMPORTANT:</strong> The mobile device's clock must show the correct time (ideally, the date and time setting on the device should be in automatic mode, which provides greater assurance of accuracy). A deviation of even a few minutes in the device's date and time will cause this authentication mechanism to malfunction!</p>
+</blockquote>
+<ol>
+<li>Open your authenticator app on your mobile device</li>
+<li>Look for an option to <strong>Add Account</strong> or <strong>Scan QR Code</strong> (usually a <strong>+</strong> or camera icon)</li>
+<li>Point your camera at the QR code displayed on the screen</li>
+<li>The app will automatically detect and add your account</li>
+</ol>
+<blockquote>
+<p><strong>Tip:</strong> If you're unable to scan the QR code, click on <strong>"Unable to scan?"</strong> to reveal a manual entry code that you can type into your authenticator app.</p>
+</blockquote>
+<h4 class="toc-header" id="step-3-enter-the-one-time-code"><a href="#step-3-enter-the-one-time-code" class="toc-anchor">¶</a> Step 3: Enter the One-Time Code</h4>
+<ol>
+<li>Once the QR code is scanned, your authenticator app will display a 6-digit code</li>
+<li>Enter this <strong>One-time code</strong> in the provided field</li>
+<li>(Optional but recommended) Enter a <strong>Device Name</strong> to help you identify this device later (e.g., "My iPhone" or "Personal Android")</li>
+<li>If you want to sign out from other devices for security, check the <strong>"Sign out from other devices"</strong> option (You can SKIP this)</li>
+<li>Click <strong>Submit</strong> to complete the setup</li>
+</ol>
+<p><strong>Congratulations!</strong> Your Mobile Authenticator is now configured. You'll need to enter a code from your authenticator app each time you log in.</p>
+<hr>
+<h2 class="toc-header" id="additional-mfa-options"><a href="#additional-mfa-options" class="toc-anchor">¶</a> Additional MFA Options</h2>
+<p>After your initial setup, you can configure an additional (and optional) security method by navigating to:</p>
+<p><strong><a class="is-external-link" href="https://id.unipb.pt/realms/ccom/account/account-security/signing-in">https://id.unipb.pt/</a></strong></p>
+<p>Here you'll find the additional MFA option of <strong>Passkey</strong>.</p>
+<h3 class="toc-header" id="passkey-passwordless-authentication"><a href="#passkey-passwordless-authentication" class="toc-anchor">¶</a> Passkey (Passwordless Authentication)</h3>
+<p>Passkeys provide the most convenient and secure way to sign in without typing a password or using an authenticator app.</p>
+<h4 class="toc-header" id="what-are-passkeys"><a href="#what-are-passkeys" class="toc-anchor">¶</a> What Are Passkeys?</h4>
+<ul>
+<li>Modern cryptographic keys stored securely on your device</li>
+<li>Use biometric authentication (fingerprint, face recognition) or device PIN</li>
+<li>More secure than passwords and faster to use</li>
+<li>Based on FIDO2/WebAuthn standards</li>
+</ul>
+<h4 class="toc-header" id="setting-up-a-passkey"><a href="#setting-up-a-passkey" class="toc-anchor">¶</a> Setting Up a Passkey</h4>
+<ol>
+<li>
+<p>We recommend setting up your passkey using the browser logged in with your <strong>google account</strong> to store passkey in <strong>google password manager</strong> or the extention installed called <strong>bitwarden</strong> for the best experience. Navigate to the <strong>Account Security</strong> page:<br>
+<strong><a class="is-external-link" href="https://id.unipb.pt/realms/ccom/account/account-security/signing-in">https://id.unipb.pt/</a></strong></p>
+</li>
+<li>
+<p>Find the <strong>Set up Passkey</strong> section on the right side of the page, you can see the image below at the section <strong>Setting Up Recovery Codes</strong></p>
+</li>
+<li>
+<p>Click <strong>Set up Passkey</strong></p>
+</li>
+<li>
+<p>Choose where to store your passkey as shown in the image below:</p>
+</li>
+</ol>
+<p><img alt="Passkey Setup Options" src="/passkey.png"></p>
+<p>You have three main options:</p>
+<ul>
+<li>
+<p><strong>Google Password Manager</strong>(Recommended)</p>
+<ul>
+<li>Built directly into Chrome and Android devices</li>
+<li>Automatically syncs across all your devices signed into your Google account</li>
+<li>Access your passkeys from any device (Windows, Mac, Android, iOS) where you're signed into Chrome</li>
+<li>No additional software installation needed</li>
+<li>Free and secure</li>
+</ul>
+</li>
+<li>
+<p><strong>Other Password Managers</strong> (Bitwarden Recommended)</p>
+<ul>
+<li><strong>Bitwarden</strong>: Free, open-source option with cross-platform sync</li>
+<li>Other compatible password managers</li>
+</ul>
+</li>
+<li>
+<p><strong>USB Security Key</strong> (Hardware option)</p>
+<ul>
+<li>Physical security key (e.g., YubiKey)</li>
+<li>Requires the physical key to be present for authentication</li>
+<li>Most secure option but less convenient for multi-device access</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p><strong>For Mac Users:</strong> macOS has a built-in password manager (iCloud Keychain) that works seamlessly with Safari and can also be used with Chrome. You can choose to save your passkey to iCloud Keychain, which will sync across all your Apple devices (Mac, iPhone, iPad).</p>
+</blockquote>
+<ol start="5">
+<li>
+<p>Follow the prompts to create your passkey:</p>
+<ul>
+<li>Your device or password manager will ask for verification</li>
+<li>This may include:</li>
+<li><strong>Biometric authentication</strong> (fingerprint or face recognition)</li>
+<li><strong>Device PIN</strong> or password</li>
+<li><strong>Google account password</strong> (if using Google Password Manager)</li>
+<li>Complete the authentication to create the passkey</li>
+</ul>
+</li>
+<li>
+<p>Give your passkey a recognizable name to help you identify it later:</p>
+<ul>
+<li>Examples: "Chrome on Work Laptop", "Google Password Manager", "Personal Mac", "YubiKey"</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h4 class="toc-header" id="using-google-password-manager-recommended"><a href="#using-google-password-manager-recommended" class="toc-anchor">¶</a> Using Google Password Manager (Recommended)</h4>
+<p>Google Password Manager is the recommended option because it's built into Chrome and syncs seamlessly across all your devices.</p>
+<h5 class="toc-header" id="why-choose-google-password-manager"><a href="#why-choose-google-password-manager" class="toc-anchor">¶</a> Why Choose Google Password Manager?</h5>
+<ul>
+<li><strong>No installation required</strong> - Built into Chrome browser</li>
+<li><strong>Automatic sync</strong> - Access your passkeys on any device where you're signed into Chrome</li>
+<li><strong>Cross-platform</strong> - Works on Windows, Mac, Linux, Android, and iOS</li>
+<li><strong>Free</strong> - No subscription needed</li>
+<li><strong>Secure</strong> - Protected by your Google account security</li>
+</ul>
+<h5 class="toc-header" id="setting-up-with-google-password-manager"><a href="#setting-up-with-google-password-manager" class="toc-anchor">¶</a> Setting Up with Google Password Manager</h5>
+<ol>
+<li>When setting up a passkey on <a class="is-external-link" href="http://id.unipb.pt">id.unipb.pt</a>, click <strong>Set up Passkey</strong></li>
+<li>Select <strong>"Use a phone, tablet, or computer"</strong> or <strong>"This device"</strong> (depending on your Chrome version)</li>
+<li>Chrome will prompt: <strong>"Save passkey to Google Password Manager?"</strong></li>
+<li>Click <strong>Continue</strong> or <strong>Save</strong></li>
+<li>Authenticate with your Google account if prompted</li>
+<li>Your passkey is now saved and will automatically sync to all devices signed into your Google account</li>
+</ol>
+<h5 class="toc-header" id="accessing-your-passkeys"><a href="#accessing-your-passkeys" class="toc-anchor">¶</a> Accessing Your Passkeys</h5>
+<p>You can view and manage your passkeys at:</p>
+<ul>
+<li><strong><a class="is-external-link" href="https://passwords.google.com">passwords.google.com</a></strong> - View all saved passwords and passkeys</li>
+<li>Chrome Settings → Autofill → Password Manager → Passkeys</li>
+</ul>
+<hr>
+<h4 class="toc-header" id="using-bitwarden-to-store-passkeys-alternative-option"><a href="#using-bitwarden-to-store-passkeys-alternative-option" class="toc-anchor">¶</a> Using Bitwarden to Store Passkeys (Alternative Option)</h4>
+<p>Bitwarden is a free, open-source password manager that can securely store your passkeys and sync them across devices. This is a good alternative if you prefer not to use Google Password Manager.</p>
+<h5 class="toc-header" id="installing-bitwarden-browser-extension-chrome"><a href="#installing-bitwarden-browser-extension-chrome" class="toc-anchor">¶</a> Installing Bitwarden Browser Extension (Chrome)</h5>
+<ol>
+<li>Open <strong>Google Chrome</strong></li>
+<li>Click the <strong>three dots</strong> (⋮) in the top-right corner</li>
+<li>Select <strong>Extensions</strong> → <strong>Visit Chrome Web Store</strong></li>
+<li>In the search bar, type <strong>"Bitwarden Password Manager"</strong></li>
+<li>Click <strong>Add to Chrome</strong></li>
+<li>Click <strong>Add extension</strong> to confirm</li>
+<li>Create a free Bitwarden account or sign in if you already have one</li>
+</ol>
+<h5 class="toc-header" id="using-bitwarden-for-passkeys"><a href="#using-bitwarden-for-passkeys" class="toc-anchor">¶</a> Using Bitwarden for Passkeys</h5>
+<ol>
+<li>When setting up a passkey on <a class="is-external-link" href="http://id.unipb.pt">id.unipb.pt</a>, click <strong>Set up Passkey</strong></li>
+<li>Choose <strong>Bitwarden</strong> from the available options</li>
+<li>Bitwarden will prompt you to save the passkey</li>
+<li>Confirm and give it a recognizable name</li>
+<li>Your passkey is now securely stored and synced across all devices where you use Bitwarden</li>
+</ol>
+<blockquote>
+<p><strong>Note:</strong> While Bitwarden offers paid plans with additional features, the free version is sufficient for passkey storage and syncing.</p>
+</blockquote>
+<hr>
+<h4 class="toc-header" id="using-a-usb-security-key-hardware-option"><a href="#using-a-usb-security-key-hardware-option" class="toc-anchor">¶</a> Using a USB Security Key (Hardware Option)</h4>
+<p>If you have a physical security key (like a YubiKey), you can use it for maximum security.</p>
+<h5 class="toc-header" id="setting-up-a-usb-security-key"><a href="#setting-up-a-usb-security-key" class="toc-anchor">¶</a> Setting Up a USB Security Key</h5>
+<ol>
+<li>When setting up a passkey, select <strong>"USB security key"</strong></li>
+<li>Insert your USB security key into your computer</li>
+<li>Follow the on-screen prompts:
+<ul>
+<li>You may need to tap or press a button on the key</li>
+<li>Some keys require a PIN</li>
+</ul>
+</li>
+<li>Your passkey is now stored on the physical key</li>
+</ol>
+<blockquote>
+<p><strong>Note:</strong> You'll need to have the USB key with you whenever you want to sign in. This is the most secure option but less convenient for everyday use across multiple devices.</p>
+</blockquote>
+<hr>
+<h4 class="toc-header" id="signing-in-with-a-passkey"><a href="#signing-in-with-a-passkey" class="toc-anchor">¶</a> Signing In with a Passkey</h4>
+<p>Once configured, your login experience is simplified:</p>
+<ol>
+<li>Go to <strong><a class="is-external-link" href="https://id.unipb.pt">id.unipb.pt</a></strong></li>
+<li>Enter your <strong>username</strong></li>
+<li>Click <strong>Continue</strong> or <strong>Next</strong></li>
+<li>You'll be prompted: <strong>"Sign in with passkey?"</strong></li>
+<li>Approve the request using:
+<ul>
+<li><strong>Google Password Manager</strong>: Authenticate with your device PIN, fingerprint, or face recognition</li>
+<li><strong>Bitwarden</strong>: Unlock your Bitwarden vault and select the passkey</li>
+<li><strong>USB Security Key</strong>: Insert your key and tap/press the button</li>
+<li><strong>Mac iCloud Keychain</strong>: Authenticate with Touch ID or your Mac password</li>
+</ul>
+</li>
+<li>You're logged in! No password or OTP needed.</li>
+</ol>
+<blockquote>
+<p><strong>Tip:</strong> The first time you sign in with a passkey on a new device, you may need to authenticate with your Google account (for Google Password Manager) or unlock your password manager to access the synced passkey.</p>
+</blockquote>
+<hr>
+<h2 class="toc-header" id="managing-your-security-settings"><a href="#managing-your-security-settings" class="toc-anchor">¶</a> Managing Your Security Settings</h2>
+<h3 class="toc-header" id="accessing-your-security-settings"><a href="#accessing-your-security-settings" class="toc-anchor">¶</a> Accessing Your Security Settings</h3>
+<p>Visit: <strong><a class="is-external-link" href="https://id.unipb.pt/realms/ccom/account/account-security/signing-in">https://id.unipb.pt/</a></strong></p>
+<h3 class="toc-header" id="best-practices"><a href="#best-practices" class="toc-anchor">¶</a> Best Practices</h3>
+<ol>
+<li>
+<p><strong>Keep Your Authenticator App Secure</strong></p>
+<ul>
+<li>Never share your OTP codes</li>
+<li>Keep your phone locked with a PIN or biometric lock</li>
+</ul>
+</li>
+<li>
+<p><strong>Use Passkeys When Possible</strong></p>
+<ul>
+<li>Most convenient and secure option</li>
+<li>Works across devices with password managers like Bitwarden</li>
+</ul>
+</li>
+<li>
+<p><strong>Regular Security Checks</strong></p>
+<ul>
+<li>Review your connected devices periodically</li>
+<li>Remove any devices you no longer use</li>
+</ul>
+</li>
+<li>
+<p><strong>Backup Your Authenticator</strong></p>
+<ul>
+<li>Some apps like Microsoft Authenticator offer cloud backup</li>
+<li>Consider setting up multiple authentication methods</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 class="toc-header" id="troubleshooting"><a href="#troubleshooting" class="toc-anchor">¶</a> Troubleshooting</h2>
+<h3 class="toc-header" id="lost-access-to-authenticator-app"><a href="#lost-access-to-authenticator-app" class="toc-anchor">¶</a> Lost Access to Authenticator App</h3>
+<ul>
+<li>Contact the <a href="mailto:ccom@unipb.pt">Communications Center</a> or report at <a class="is-external-link" href="https://suporte.ipb.pt">https://suporte.ipb.pt</a> to the removal of the current Autenticator from the settings</li>
+<li>After confirmation by CCOM, you must log in again and configure a new Authenticator immediately</li>
+</ul>
+<h3 class="toc-header" id="passkey-not-working"><a href="#passkey-not-working" class="toc-anchor">¶</a> Passkey Not Working</h3>
+<ul>
+<li>Ensure your browser is up to date</li>
+<li>Check that your device supports WebAuthn/FIDO2</li>
+<li>Try using a different browser or device</li>
+</ul>
+<h3 class="toc-header" id="need-help"><a href="#need-help" class="toc-anchor">¶</a> Need Help?</h3>
+<p>Contact the <a href="mailto:ccom@unipb.pt">Communications Center</a> or report at <a class="is-external-link" href="https://suporte.ipb.pt">https://suporte.ipb.pt</a> for problems that you cannot solve using the recovery codes.</p>
+<hr>
+<h2 class="toc-header" id="summary"><a href="#summary" class="toc-anchor">¶</a> Summary</h2>
+<p>You now have multiple layers of security protecting your account:</p>
+<ol>
+<li><strong>Password</strong> - Your first line of defense</li>
+<li><strong>Mobile Authenticator (OTP)</strong> - Required for all users</li>
+<li><strong>Passkey</strong> - Convenient, passwordless authentication</li>
+</ol>
+<p>By using all these methods, you ensure maximum security and convenience for your account at <a class="is-external-link" href="http://id.unipb.pt">id.unipb.pt</a>.</p>
+<hr>
+<p>The security of UPB’s electronic services depends on every link — including yours!<br>
+<strong>Stay secure! 🔐</strong></p>
+</div></template><template slot="comments"><div><comments></comments></div></template></page></div></body></html>
