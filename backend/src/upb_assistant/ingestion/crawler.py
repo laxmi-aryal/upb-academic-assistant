@@ -1,0 +1,168 @@
+import json
+from collections import deque
+from collections.abc import Iterable, Sequence
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Protocol
+from urllib.parse import urlsplit
+
+from upb_assistant.ingestion.fetcher import FetchResult
+from upb_assistant.ingestion.html_parser import parse_html
+from upb_assistant.ingestion.pdf_parser import PdfPage, parse_pdf
+from upb_assistant.ingestion.urls import filter_crawlable_url
+
+DEFAULT_ALLOWED_DOMAINS = (
+    "unipb.pt",
+    "ese.ipb.pt",
+)
+
+DEFAULT_SPA_DOMAINS = (
+    "unipb.pt",
+    "esact.unipb.pt",
+)
+
+DEFAULT_EXCLUDED_PATH_PREFIXES = ("/cgi-bin/koha/",)
+
+
+class Fetcher(Protocol):
+    def fetch(self, url: str) -> FetchResult: ...
+
+
+@dataclass
+class CrawledDocument:
+    url: str
+    title: str
+    source_type: str
+    language: str
+    content_hash: str
+    text: str
+    pages: list[PdfPage] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def _is_excluded_path(url: str, excluded_prefixes: Iterable[str]) -> bool:
+    path = urlsplit(url).path.lower()
+    return any(path.startswith(prefix.lower()) for prefix in excluded_prefixes)
+
+
+def _is_pdf_url(url: str) -> bool:
+    return urlsplit(url).path.lower().endswith(".pdf")
+
+
+def _is_pdf_response(url: str, content_type: str) -> bool:
+    return "application/pdf" in content_type.lower() or _is_pdf_url(url)
+
+
+def _is_html_response(content_type: str) -> bool:
+    lowered = content_type.lower()
+    return "text/html" in lowered or "application/xhtml+xml" in lowered
+
+
+def _should_use_spa_fetcher(url: str, spa_domains: set[str]) -> bool:
+    if _is_pdf_url(url):
+        return False
+    hostname = (urlsplit(url).hostname or "").lower()
+    return hostname in spa_domains
+
+
+def crawl(
+    seed_urls: Sequence[str],
+    fetcher: Fetcher,
+    *,
+    allowed_domains: Iterable[str] = DEFAULT_ALLOWED_DOMAINS,
+    max_pages: int = 50,
+    spa_fetcher: Fetcher | None = None,
+    spa_domains: Iterable[str] = DEFAULT_SPA_DOMAINS,
+    excluded_path_prefixes: Iterable[str] = DEFAULT_EXCLUDED_PATH_PREFIXES,
+) -> list[CrawledDocument]:
+    """Crawl HTML pages and linked PDFs in BFS order up to max_pages fetches."""
+    if max_pages <= 0:
+        return []
+
+    allowed_list = list(allowed_domains)
+    excluded_list = list(excluded_path_prefixes)
+    spa_domain_set = {domain.strip().lower() for domain in spa_domains if domain.strip()}
+
+    queue: deque[str] = deque()
+    seen: set[str] = set()
+
+    for raw_seed in seed_urls:
+        normalized = filter_crawlable_url(raw_seed, allowed_list)
+        if normalized is None or normalized in seen:
+            continue
+        if _is_excluded_path(normalized, excluded_list):
+            continue
+        seen.add(normalized)
+        queue.append(normalized)
+
+    documents: list[CrawledDocument] = []
+    fetched_count = 0
+
+    while queue and fetched_count < max_pages:
+        url = queue.popleft()
+        fetched_count += 1
+
+        active_fetcher = (
+            spa_fetcher
+            if spa_fetcher is not None and _should_use_spa_fetcher(url, spa_domain_set)
+            else fetcher
+        )
+        result = active_fetcher.fetch(url)
+        if not result.ok:
+            continue
+
+        if _is_pdf_response(result.url, result.content_type):
+            parsed_pdf = parse_pdf(result.content, result.url)
+            if parsed_pdf is not None and parsed_pdf.text:
+                documents.append(
+                    CrawledDocument(
+                        url=parsed_pdf.url,
+                        title=parsed_pdf.title,
+                        source_type="pdf",
+                        language=parsed_pdf.language,
+                        content_hash=parsed_pdf.content_hash,
+                        text=parsed_pdf.text,
+                        pages=parsed_pdf.pages,
+                    )
+                )
+            continue
+
+        if not _is_html_response(result.content_type):
+            continue
+
+        parsed_page = parse_html(result.content, result.url)
+        if parsed_page.text:
+            documents.append(
+                CrawledDocument(
+                    url=parsed_page.url,
+                    title=parsed_page.title,
+                    source_type="html",
+                    language=parsed_page.language,
+                    content_hash=parsed_page.content_hash,
+                    text=parsed_page.text,
+                )
+            )
+
+        for link in parsed_page.links:
+            candidate = filter_crawlable_url(link, allowed_list)
+            if candidate is None or candidate in seen:
+                continue
+            if _is_excluded_path(candidate, excluded_list):
+                continue
+            seen.add(candidate)
+            queue.append(candidate)
+
+    return documents
+
+
+def save_documents_jsonl(documents: Iterable[CrawledDocument], output_path: Path) -> int:
+    """Write crawled documents to a JSONL file and return the number of records saved."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with output_path.open("w", encoding="utf-8") as handle:
+        for doc in documents:
+            handle.write(json.dumps(doc.to_dict(), ensure_ascii=False) + "\n")
+            count += 1
+    return count
