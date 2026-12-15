@@ -166,3 +166,35 @@ def save_documents_jsonl(documents: Iterable[CrawledDocument], output_path: Path
             handle.write(json.dumps(doc.to_dict(), ensure_ascii=False) + "\n")
             count += 1
     return count
+
+
+def load_documents_jsonl(input_path: Path) -> list[CrawledDocument]:
+    """Load crawled documents from a UTF-8 JSONL file."""
+    documents: list[CrawledDocument] = []
+    with input_path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            stripped = line.strip()
+            if not stripped:
+                continue
+            raw = json.loads(stripped)
+            raw_pages = raw.get("pages")
+            pages = (
+                [
+                    PdfPage(page_number=int(page["page_number"]), text=str(page["text"]))
+                    for page in raw_pages
+                ]
+                if raw_pages is not None
+                else None
+            )
+            documents.append(
+                CrawledDocument(
+                    url=str(raw["url"]),
+                    title=str(raw.get("title", "")),
+                    source_type=str(raw.get("source_type", "html")),
+                    language=str(raw.get("language", "pt")),
+                    content_hash=str(raw["content_hash"]),
+                    text=str(raw.get("text", "")),
+                    pages=pages,
+                )
+            )
+    return documents
