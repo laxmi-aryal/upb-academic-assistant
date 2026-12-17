@@ -163,3 +163,32 @@ def test_save_documents_jsonl_writes_utf8_records(tmp_path):
     record = json.loads(lines[0])
     assert record["title"] == "Educação"
     assert record["source_type"] == "html"
+
+
+def test_crawl_deduplicates_urls_that_redirect_to_same_page():
+    html = b"<html><head><title>Home</title></head><body><p>ESTiG home page</p></body></html>"
+    fetcher = _FakeFetcher(
+        {
+            "https://estig.unipb.pt/old": FetchResult(
+                url="https://estig.unipb.pt/home",
+                status_code=200,
+                content_type="text/html",
+                content=html,
+            ),
+            "https://estig.unipb.pt/home": FetchResult(
+                url="https://estig.unipb.pt/home",
+                status_code=200,
+                content_type="text/html",
+                content=html,
+            ),
+        }
+    )
+
+    docs = crawl(
+        ["https://estig.unipb.pt/old", "https://estig.unipb.pt/home"],
+        fetcher,
+        max_pages=5,
+    )
+
+    assert len(docs) == 1
+    assert docs[0].url == "https://estig.unipb.pt/home"

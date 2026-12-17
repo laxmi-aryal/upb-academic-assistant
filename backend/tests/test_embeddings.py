@@ -289,6 +289,7 @@ def test_gemini_validates_config_and_blank_inputs():
 
 def test_create_embedding_provider_factory():
     gemini_settings = Settings(
+        _env_file=None,
         llm_provider="gemini",
         gemini_api_key="test-key",
         gemini_embedding_model="gemini-embedding-001",
@@ -299,6 +300,6 @@ def test_create_embedding_provider_factory():
     assert provider.dimensions == 768
     provider.close()
 
-    ollama_settings = Settings(llm_provider="ollama")
+    ollama_settings = Settings(_env_file=None, llm_provider="ollama")
     with pytest.raises(NotImplementedError):
         create_embedding_provider(ollama_settings)
