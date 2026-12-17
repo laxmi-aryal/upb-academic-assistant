@@ -98,6 +98,7 @@ def crawl(
         queue.append(normalized)
 
     documents: list[CrawledDocument] = []
+    saved_urls: set[str] = set()
     fetched_count = 0
 
     while queue and fetched_count < max_pages:
@@ -115,7 +116,9 @@ def crawl(
 
         if _is_pdf_response(result.url, result.content_type):
             parsed_pdf = parse_pdf(result.content, result.url)
-            if parsed_pdf is not None and parsed_pdf.text:
+            if parsed_pdf is not None and parsed_pdf.text and parsed_pdf.url not in saved_urls:
+                saved_urls.add(parsed_pdf.url)
+                seen.add(parsed_pdf.url)
                 documents.append(
                     CrawledDocument(
                         url=parsed_pdf.url,
@@ -133,7 +136,12 @@ def crawl(
             continue
 
         parsed_page = parse_html(result.content, result.url)
+        if parsed_page.url in saved_urls:
+            continue
+
+        seen.add(parsed_page.url)
         if parsed_page.text:
+            saved_urls.add(parsed_page.url)
             documents.append(
                 CrawledDocument(
                     url=parsed_page.url,
