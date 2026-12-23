@@ -63,7 +63,7 @@ def _is_html_response(content_type: str) -> bool:
 def _should_use_spa_fetcher(url: str, spa_domains: set[str]) -> bool:
     if _is_pdf_url(url):
         return False
-    hostname = (urlsplit(url).hostname or "").lower()
+    hostname = (urlsplit(url).hostname or "").lower().removeprefix("www.")
     return hostname in spa_domains
 
 
@@ -83,19 +83,26 @@ def crawl(
 
     allowed_list = list(allowed_domains)
     excluded_list = list(excluded_path_prefixes)
-    spa_domain_set = {domain.strip().lower() for domain in spa_domains if domain.strip()}
+    spa_domain_set = {
+        domain.strip().lower().removeprefix("www.") for domain in spa_domains if domain.strip()
+    }
 
     queue: deque[str] = deque()
     seen: set[str] = set()
 
+    def enqueue(raw_url: str) -> None:
+        candidate = filter_crawlable_url(raw_url, allowed_list)
+        if candidate is None or candidate in seen:
+            return
+        if _is_excluded_path(candidate, excluded_list):
+            return
+        if spa_fetcher is None and _should_use_spa_fetcher(candidate, spa_domain_set):
+            return
+        seen.add(candidate)
+        queue.append(candidate)
+
     for raw_seed in seed_urls:
-        normalized = filter_crawlable_url(raw_seed, allowed_list)
-        if normalized is None or normalized in seen:
-            continue
-        if _is_excluded_path(normalized, excluded_list):
-            continue
-        seen.add(normalized)
-        queue.append(normalized)
+        enqueue(raw_seed)
 
     documents: list[CrawledDocument] = []
     saved_urls: set[str] = set()
@@ -135,6 +142,9 @@ def crawl(
         if not _is_html_response(result.content_type):
             continue
 
+        if spa_fetcher is None and _should_use_spa_fetcher(result.url, spa_domain_set):
+            continue
+
         parsed_page = parse_html(result.content, result.url)
         if parsed_page.url in saved_urls:
             continue
@@ -154,13 +164,7 @@ def crawl(
             )
 
         for link in parsed_page.links:
-            candidate = filter_crawlable_url(link, allowed_list)
-            if candidate is None or candidate in seen:
-                continue
-            if _is_excluded_path(candidate, excluded_list):
-                continue
-            seen.add(candidate)
-            queue.append(candidate)
+            enqueue(link)
 
     return documents
 

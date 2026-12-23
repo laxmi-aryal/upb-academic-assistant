@@ -192,3 +192,51 @@ def test_crawl_deduplicates_urls_that_redirect_to_same_page():
 
     assert len(docs) == 1
     assert docs[0].url == "https://estig.unipb.pt/home"
+
+
+def test_crawl_skips_spa_html_when_spa_fetcher_disabled_but_keeps_spa_pdfs():
+    pdf_bytes = _make_simple_pdf("Regulamento geral para estudantes da UPB.", title="Edital UPB")
+    estig_html = b"""
+    <html>
+      <head><title>ESTiG</title></head>
+      <body>
+        <p>Portal da Escola Superior de Tecnologia e Gestao.</p>
+        <a href="https://unipb.pt/pt/upb/sobre-a-upb/reitor">Reitor SPA</a>
+        <a href="https://www.esact.unipb.pt/cursos">EsACT SPA</a>
+        <a href="https://unipb.pt/docs/edital.pdf">Edital PDF</a>
+        <a href="/old-portal">Redirect to SPA</a>
+      </body>
+    </html>
+    """
+    fetcher = _FakeFetcher(
+        {
+            "https://estig.unipb.pt/": FetchResult(
+                url="https://estig.unipb.pt/",
+                status_code=200,
+                content_type="text/html",
+                content=estig_html,
+            ),
+            "https://unipb.pt/docs/edital.pdf": FetchResult(
+                url="https://unipb.pt/docs/edital.pdf",
+                status_code=200,
+                content_type="application/pdf",
+                content=pdf_bytes,
+            ),
+            "https://estig.unipb.pt/old-portal": FetchResult(
+                url="https://unipb.pt/pt/home",
+                status_code=200,
+                content_type="text/html",
+                content=b"<html><body>Skip to main content</body></html>",
+            ),
+        }
+    )
+
+    docs = crawl(["https://unipb.pt/", "https://estig.unipb.pt/"], fetcher, max_pages=10)
+
+    assert [(doc.url, doc.source_type) for doc in docs] == [
+        ("https://estig.unipb.pt/", "html"),
+        ("https://unipb.pt/docs/edital.pdf", "pdf"),
+    ]
+    assert "https://unipb.pt/" not in fetcher.requested
+    assert "https://unipb.pt/pt/upb/sobre-a-upb/reitor" not in fetcher.requested
+    assert "https://www.esact.unipb.pt/cursos" not in fetcher.requested
