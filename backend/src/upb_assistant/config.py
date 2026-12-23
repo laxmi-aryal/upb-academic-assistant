@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     embedding_dimensions: int = 768
 
     retrieval_top_k: int = Field(default=5, ge=1, le=20)
-    retrieval_min_similarity: float = Field(default=0.45, ge=-1.0, le=1.0)
+    retrieval_min_similarity: float = Field(default=0.62, ge=-1.0, le=1.0)
 
     cors_origins: str = "http://localhost:3000,http://localhost:8080"
     rate_limit_requests: int = Field(default=20, ge=1)

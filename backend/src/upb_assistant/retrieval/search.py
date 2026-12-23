@@ -10,7 +10,7 @@ from upb_assistant.db.models import Chunk, Document
 from upb_assistant.embeddings.base import EmbeddingProvider
 
 DEFAULT_TOP_K = 5
-DEFAULT_MIN_SIMILARITY = 0.45
+DEFAULT_MIN_SIMILARITY = 0.62
 
 
 @dataclass
