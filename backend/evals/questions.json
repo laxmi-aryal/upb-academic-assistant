@@ -1,0 +1,233 @@
+[
+  {
+    "id": "pt-01",
+    "language": "pt",
+    "question": "Qual é o horário de funcionamento da Secretaria de Alunos da ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/servicossetores/secretaria-de-alunos"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-02",
+    "language": "pt",
+    "question": "Qual é o email e o telefone da Secretaria de Alunos da ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/servicossetores/secretaria-de-alunos"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-03",
+    "language": "pt",
+    "question": "Qual é o horário da biblioteca da ESTiG em períodos normais e de férias?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/servicossetores/biblioteca"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-04",
+    "language": "pt",
+    "question": "Onde fica localizada a Mentoring Academy na ESTiG e qual é o seu objetivo?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/servicossetores/mentoring-academy"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-05",
+    "language": "pt",
+    "question": "Quais são as funções do Secretariado da ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/servicossetores/secretariado"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-06",
+    "language": "pt",
+    "question": "Que serviços de apoio presta a Portaria da ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/servicossetores/portaria"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-07",
+    "language": "pt",
+    "question": "Que gabinetes fazem parte da Estrutura de Interface da ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/servicossetores/estrutura-de-interface"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-08",
+    "language": "pt",
+    "question": "Que laboratórios especializados existem na ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/servicossetores/laborat%C3%B3rios"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-09",
+    "language": "pt",
+    "question": "Como está organizado e o que faz o Conselho Pedagógico da ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/org%C3%A3os/conselho-pedag%C3%B3gico"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-10",
+    "language": "pt",
+    "question": "Como são constituídas as Comissões de Curso na ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/org%C3%A3os/comiss%C3%B5es-de-curso3"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-11",
+    "language": "pt",
+    "question": "Quantos departamentos existem na ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/departamentos"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-12",
+    "language": "pt",
+    "question": "Que unidades curriculares pertencem à área disciplinar de Matemática na ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/areas-disciplinares/matem%C3%A1tica"],
+    "in_scope": true
+  },
+  {
+    "id": "pt-13",
+    "language": "pt",
+    "question": "Como posso ativar a autenticação multifator (MFA) na minha conta UPB?",
+    "expected_urls": ["https://wiki.unipb.pt/en/ccom/public/MFA"],
+    "in_scope": true
+  },
+  {
+    "id": "en-01",
+    "language": "en",
+    "question": "Where is the ESTiG Student Secretariat located and what are its opening hours?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/servicossetores/secretaria-de-alunos"],
+    "in_scope": true
+  },
+  {
+    "id": "en-02",
+    "language": "en",
+    "question": "What services and sectors does ESTiG offer to students?",
+    "expected_urls": [
+      "https://estig.unipb.pt/a-estig/servicossetores",
+      "https://estig.unipb.pt/a-estig/servicossetores/estrutura-de-interface"
+    ],
+    "in_scope": true
+  },
+  {
+    "id": "en-03",
+    "language": "en",
+    "question": "How do I log in to the IPB Library Catalog to renew books or check loans?",
+    "expected_urls": [
+      "https://bibliotecas.unipb.pt/",
+      "https://estig.unipb.pt/a-estig/servicossetores/biblioteca"
+    ],
+    "in_scope": true
+  },
+  {
+    "id": "en-04",
+    "language": "en",
+    "question": "What is the support email and phone number for the IPB Library?",
+    "expected_urls": [
+      "https://bibliotecas.unipb.pt/",
+      "https://estig.unipb.pt/a-estig/servicossetores/biblioteca"
+    ],
+    "in_scope": true
+  },
+  {
+    "id": "en-05",
+    "language": "en",
+    "question": "What does the Mentoring Academy at UPB do?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/servicossetores/mentoring-academy"],
+    "in_scope": true
+  },
+  {
+    "id": "en-06",
+    "language": "en",
+    "question": "When was ESTiG founded and what is its mission?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig"],
+    "in_scope": true
+  },
+  {
+    "id": "en-07",
+    "language": "en",
+    "question": "What are the main governing bodies of ESTiG?",
+    "expected_urls": [
+      "https://estig.unipb.pt/a-estig/org%C3%A3os",
+      "https://estig.unipb.pt/a-estig/org%C3%A3os/dire%C3%A7%C3%A3o"
+    ],
+    "in_scope": true
+  },
+  {
+    "id": "en-08",
+    "language": "en",
+    "question": "What are the responsibilities of the Technical-Scientific Council at ESTiG?",
+    "expected_urls": [
+      "https://estig.unipb.pt/a-estig/org%C3%A3os/conselho-t%C3%A9cnico-cient%C3%ADfico"
+    ],
+    "in_scope": true
+  },
+  {
+    "id": "en-09",
+    "language": "en",
+    "question": "How many faculty members are in the Informatics and Communications department at ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/departamentos/dep/48"],
+    "in_scope": true
+  },
+  {
+    "id": "en-10",
+    "language": "en",
+    "question": "Which subjects are taught in the Informatics disciplinary area at ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/areas-disciplinares/inform%C3%A1tica"],
+    "in_scope": true
+  },
+  {
+    "id": "en-11",
+    "language": "en",
+    "question": "What courses belong to the Civil Engineering area at ESTiG?",
+    "expected_urls": ["https://estig.unipb.pt/a-estig/areas-disciplinares/engenharia-civil"],
+    "in_scope": true
+  },
+  {
+    "id": "en-12",
+    "language": "en",
+    "question": "Where can I find first semester class schedules for Escola Superior de Educação (ESE)?",
+    "expected_urls": ["https://ese.ipb.pt/"],
+    "in_scope": true
+  },
+  {
+    "id": "en-13",
+    "language": "en",
+    "question": "How do I set up Multi-Factor Authentication (MFA) or a passkey on id.unipb.pt?",
+    "expected_urls": ["https://wiki.unipb.pt/en/ccom/public/MFA"],
+    "in_scope": true
+  },
+  {
+    "id": "oos-01",
+    "language": "en",
+    "question": "Who won the 2022 FIFA World Cup?",
+    "expected_urls": [],
+    "in_scope": false
+  },
+  {
+    "id": "oos-02",
+    "language": "pt",
+    "question": "Qual é a receita tradicional de pastel de nata?",
+    "expected_urls": [],
+    "in_scope": false
+  },
+  {
+    "id": "oos-03",
+    "language": "en",
+    "question": "What is the current price of Bitcoin today?",
+    "expected_urls": [],
+    "in_scope": false
+  },
+  {
+    "id": "oos-04",
+    "language": "pt",
+    "question": "Como configurar um servidor Nginx no Ubuntu?",
+    "expected_urls": [],
+    "in_scope": false
+  },
+  {
+    "id": "oos-05",
+    "language": "en",
+    "question": "What is the weather forecast for Lisbon tomorrow?",
+    "expected_urls": [],
+    "in_scope": false
+  }
+]
