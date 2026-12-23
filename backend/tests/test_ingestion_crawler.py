@@ -192,3 +192,103 @@ def test_crawl_deduplicates_urls_that_redirect_to_same_page():
 
     assert len(docs) == 1
     assert docs[0].url == "https://estig.unipb.pt/home"
+
+
+def test_crawl_skips_spa_html_when_spa_fetcher_disabled_but_keeps_spa_pdfs():
+    pdf_bytes = _make_simple_pdf("Regulamento geral para estudantes da UPB.", title="Edital UPB")
+    estig_html = b"""
+    <html>
+      <head><title>ESTiG</title></head>
+      <body>
+        <p>Portal da Escola Superior de Tecnologia e Gestao.</p>
+        <a href="https://unipb.pt/pt/upb/sobre-a-upb/reitor">Reitor SPA</a>
+        <a href="https://www.esact.unipb.pt/cursos">EsACT SPA</a>
+        <a href="https://unipb.pt/docs/edital.pdf">Edital PDF</a>
+        <a href="/old-portal">Redirect to SPA</a>
+      </body>
+    </html>
+    """
+    fetcher = _FakeFetcher(
+        {
+            "https://estig.unipb.pt/": FetchResult(
+                url="https://estig.unipb.pt/",
+                status_code=200,
+                content_type="text/html",
+                content=estig_html,
+            ),
+            "https://unipb.pt/docs/edital.pdf": FetchResult(
+                url="https://unipb.pt/docs/edital.pdf",
+                status_code=200,
+                content_type="application/pdf",
+                content=pdf_bytes,
+            ),
+            "https://estig.unipb.pt/old-portal": FetchResult(
+                url="https://unipb.pt/pt/home",
+                status_code=200,
+                content_type="text/html",
+                content=b"<html><body>Skip to main content</body></html>",
+            ),
+        }
+    )
+
+    docs = crawl(["https://unipb.pt/", "https://estig.unipb.pt/"], fetcher, max_pages=10)
+
+    assert [(doc.url, doc.source_type) for doc in docs] == [
+        ("https://estig.unipb.pt/", "html"),
+        ("https://unipb.pt/docs/edital.pdf", "pdf"),
+    ]
+    assert "https://unipb.pt/" not in fetcher.requested
+    assert "https://unipb.pt/pt/upb/sobre-a-upb/reitor" not in fetcher.requested
+    assert "https://www.esact.unipb.pt/cursos" not in fetcher.requested
+
+
+def test_crawl_rotates_fairly_across_domains_in_round_robin_order():
+    fetcher = _FakeFetcher(
+        {
+            "https://estig.unipb.pt/": FetchResult(
+                url="https://estig.unipb.pt/",
+                status_code=200,
+                content_type="text/html",
+                content=(
+                    b"<html><body><p>ESTiG Home</p>"
+                    b"<a href='/e1'>E1</a><a href='/e2'>E2</a><a href='/e3'>E3</a>"
+                    b"</body></html>"
+                ),
+            ),
+            "https://esa.unipb.pt/": FetchResult(
+                url="https://esa.unipb.pt/",
+                status_code=200,
+                content_type="text/html",
+                content=(
+                    b"<html><body><p>ESA Home</p>"
+                    b"<a href='/a1'>A1</a><a href='/a2'>A2</a>"
+                    b"</body></html>"
+                ),
+            ),
+            "https://estig.unipb.pt/e1": FetchResult(
+                url="https://estig.unipb.pt/e1",
+                status_code=200,
+                content_type="text/html",
+                content=b"<html><body><p>ESTiG 1</p></body></html>",
+            ),
+            "https://esa.unipb.pt/a1": FetchResult(
+                url="https://esa.unipb.pt/a1",
+                status_code=200,
+                content_type="text/html",
+                content=b"<html><body><p>ESA 1</p></body></html>",
+            ),
+        }
+    )
+
+    docs = crawl(
+        ["https://estig.unipb.pt/", "https://esa.unipb.pt/"],
+        fetcher,
+        max_pages=4,
+    )
+
+    assert [doc.url for doc in docs] == [
+        "https://estig.unipb.pt/",
+        "https://esa.unipb.pt/",
+        "https://estig.unipb.pt/e1",
+        "https://esa.unipb.pt/a1",
+    ]

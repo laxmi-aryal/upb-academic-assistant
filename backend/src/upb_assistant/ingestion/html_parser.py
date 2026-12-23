@@ -1,4 +1,7 @@
+import base64
+import binascii
 import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
@@ -36,21 +39,35 @@ INLINE_TAGS = (
 )
 
 PT_STOPWORDS = {
-    "para",
-    "com",
-    "uma",
-    "não",
-    "dos",
-    "das",
-    "que",
-    "por",
-    "mais",
-    "como",
-    "pelo",
-    "pela",
-    "são",
-    "está",
+    "ao",
     "aos",
+    "com",
+    "como",
+    "da",
+    "das",
+    "de",
+    "do",
+    "dos",
+    "em",
+    "entre",
+    "está",
+    "estão",
+    "mais",
+    "na",
+    "nas",
+    "nos",
+    "não",
+    "os",
+    "ou",
+    "para",
+    "pela",
+    "pelo",
+    "por",
+    "que",
+    "sobre",
+    "são",
+    "um",
+    "uma",
 }
 
 EN_STOPWORDS = {
@@ -72,6 +89,7 @@ EN_STOPWORDS = {
 }
 
 WORD_RE = re.compile(r"[a-zà-ÿ]+")
+PT_ACCENT_RE = re.compile(r"[áàâãéêíóôõúç]")
 
 
 @dataclass
@@ -93,14 +111,43 @@ def _collapse_whitespace(text: str) -> str:
     return " ".join(text.split())
 
 
+def _extract_wiki_sidebar_hrefs(soup: BeautifulSoup) -> list[str]:
+    page_tag = soup.find("page")
+    if page_tag is None:
+        return []
+
+    raw_sidebar = page_tag.get("sidebar")
+    if not isinstance(raw_sidebar, str) or not raw_sidebar.strip():
+        return []
+
+    try:
+        decoded = base64.b64decode(raw_sidebar).decode("utf-8")
+        items = json.loads(decoded)
+    except (binascii.Error, UnicodeDecodeError, json.JSONDecodeError):
+        return []
+
+    if not isinstance(items, list):
+        return []
+
+    hrefs: list[str] = []
+    for item in items:
+        if isinstance(item, dict) and isinstance(item.get("t"), str):
+            hrefs.append(item["t"])
+    return hrefs
+
+
 def _extract_links(soup: BeautifulSoup, base_url: str) -> list[str]:
     seen: set[str] = set()
     links: list[str] = []
 
+    raw_hrefs: list[str] = []
     for anchor in soup.find_all("a", href=True):
         raw_href = anchor.get("href")
-        if not isinstance(raw_href, str):
-            continue
+        if isinstance(raw_href, str):
+            raw_hrefs.append(raw_href)
+    raw_hrefs.extend(_extract_wiki_sidebar_hrefs(soup))
+
+    for raw_href in raw_hrefs:
         normalized = normalize_url(raw_href, base_url=base_url)
         if normalized is None or normalized in seen:
             continue
@@ -161,18 +208,29 @@ def _normalize_lang_code(raw: str | None) -> str | None:
     return None
 
 
-def _detect_language(soup: BeautifulSoup, url: str, text: str) -> str:
+def detect_text_language(url: str, text: str) -> str | None:
+    """Infer 'pt' or 'en' from URL path prefix or text stopwords and accents."""
     path_parts = [part.lower() for part in urlsplit(url).path.split("/") if part]
     if path_parts and path_parts[0] in {"pt", "en"}:
         return path_parts[0]
 
-    words = WORD_RE.findall(text.lower())
+    lowered = text.lower()
+    words = WORD_RE.findall(lowered)
     pt_hits = sum(1 for word in words if word in PT_STOPWORDS)
     en_hits = sum(1 for word in words if word in EN_STOPWORDS)
+    pt_hits += min(len(PT_ACCENT_RE.findall(lowered)), 3)
+
     if pt_hits >= 2 and pt_hits > en_hits:
         return "pt"
     if en_hits >= 2 and en_hits > pt_hits:
         return "en"
+    return None
+
+
+def _detect_language(soup: BeautifulSoup, url: str, text: str) -> str:
+    detected = detect_text_language(url, text)
+    if detected is not None:
+        return detected
 
     page_tag = soup.find("page")
     if page_tag is not None:

@@ -13,7 +13,7 @@ DEFAULT_SSR_SEEDS = (
     "https://ese.ipb.pt/",
     "https://essa.unipb.pt/",
     "https://bibliotecas.unipb.pt/",
-    "https://wiki.unipb.pt/",
+    "https://wiki.unipb.pt/en/ccom/public/MFA",
 )
 
 DEFAULT_SPA_SEEDS = (

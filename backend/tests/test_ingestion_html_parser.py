@@ -102,13 +102,37 @@ def test_parse_html_detects_language_even_when_html_lang_is_wrong():
       </body>
     </html>
     """
+    pt_service_html = """
+    <html lang="en">
+      <body>
+        <h1>Secretaria de Alunos</h1>
+        <p>Apoio à Gestão da Atividade Letiva e Interface com os Serviços Académicos da UPB.</p>
+      </body>
+    </html>
+    """
+    pt_table_html = """
+    <html lang="en">
+      <body>
+        <h1>Matemática</h1>
+        <p>Álgebra Linear e Geometria Analítica - Engenharia Informática</p>
+      </body>
+    </html>
+    """
+    en_with_upb_name = """
+    <html lang="pt">
+      <body>
+        <p>Applications for international students at Universidade Politécnica de Bragança
+        are open for the next semester.</p>
+      </body>
+    </html>
+    """
     short_en_html = '<html lang="en-US"><body><p>Welcome</p></body></html>'
 
-    pt_page = parse_html(pt_html, "https://estig.unipb.pt/candidaturas")
-    short_en_page = parse_html(short_en_html, "https://estig.unipb.pt/welcome")
-
-    assert pt_page.language == "pt"
-    assert short_en_page.language == "en"
+    assert parse_html(pt_html, "https://estig.unipb.pt/candidaturas").language == "pt"
+    assert parse_html(pt_service_html, "https://estig.unipb.pt/secretaria").language == "pt"
+    assert parse_html(pt_table_html, "https://estig.unipb.pt/matematica").language == "pt"
+    assert parse_html(en_with_upb_name, "https://estig.unipb.pt/admissions").language == "en"
+    assert parse_html(short_en_html, "https://estig.unipb.pt/welcome").language == "en"
 
 
 def test_compute_content_hash_depends_only_on_clean_text():
@@ -139,7 +163,8 @@ def test_parse_html_real_wiki_fixture():
     assert "Multi-Factor Authentication (MFA) Setup Guide" in page.text
     assert "Recovery Authentication Codes" in page.text
     assert len(page.content_hash) == 64
-    assert len(page.links) > 0
+    assert "https://wiki.unipb.pt/en/ccom/public/MFA-Microsoft" in page.links
+    assert "https://wiki.unipb.pt/pt/ccom/public/Certificates/Personal" in page.links
     assert all(link.startswith(("http://", "https://")) for link in page.links)
 
 

@@ -6,12 +6,7 @@ from urllib.parse import unquote, urlsplit
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
-from upb_assistant.ingestion.html_parser import (
-    EN_STOPWORDS,
-    PT_STOPWORDS,
-    WORD_RE,
-    compute_content_hash,
-)
+from upb_assistant.ingestion.html_parser import compute_content_hash, detect_text_language
 from upb_assistant.ingestion.urls import normalize_url
 
 
@@ -51,22 +46,6 @@ def _extract_title(reader: PdfReader, url: str) -> str:
     return _title_from_url(url)
 
 
-def _detect_language(url: str, text: str) -> str:
-    path_parts = [part.lower() for part in urlsplit(url).path.split("/") if part]
-    if path_parts and path_parts[0] in {"pt", "en"}:
-        return path_parts[0]
-
-    words = WORD_RE.findall(text.lower())
-    pt_hits = sum(1 for word in words if word in PT_STOPWORDS)
-    en_hits = sum(1 for word in words if word in EN_STOPWORDS)
-    if pt_hits >= 2 and pt_hits > en_hits:
-        return "pt"
-    if en_hits >= 2 and en_hits > pt_hits:
-        return "en"
-
-    return "pt"
-
-
 def parse_pdf(pdf_bytes: bytes, url: str) -> ParsedPdf | None:
     """Extract per-page text, metadata, and content hash from raw PDF bytes."""
     if not pdf_bytes:
@@ -91,7 +70,7 @@ def parse_pdf(pdf_bytes: bytes, url: str) -> ParsedPdf | None:
         return None
 
     full_text = "\n\n".join(page.text for page in pages)
-    language = _detect_language(canonical_url, full_text)
+    language = detect_text_language(canonical_url, full_text) or "pt"
     content_hash = compute_content_hash(full_text)
 
     return ParsedPdf(
