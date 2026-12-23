@@ -31,6 +31,19 @@ Public UPB websites used as data sources:
 - Evaluation script with Portuguese and English test questions
 - Flutter chat UI
 
+## Evaluation
+
+Measured with `python -m upb_assistant.retrieval.eval --show-misses` on `backend/evals/questions.json` (26 PT/EN UPB questions + 5 out-of-scope questions, `chunk_size=800`, `chunk_overlap=120`, `top_k=5`):
+
+| Setting | Recall@5 | PT / EN | MRR | Out-of-Scope Rejection |
+| :--- | :---: | :---: | :---: | :---: |
+| Baseline (`min_similarity=0.45`) | 100.0% (26/26) | 13/13 · 13/13 | 0.923 | 0.0% (0/5) |
+| Tuned (`min_similarity=0.62`) | 100.0% (26/26) | 13/13 · 13/13 | 0.923 | 100.0% (5/5) |
+
+## Architecture
+
+See [docs/architecture.md](docs/architecture.md).
+
 ## License
 
 © 2026 Laxmi Prasad Aryal. All rights reserved.
