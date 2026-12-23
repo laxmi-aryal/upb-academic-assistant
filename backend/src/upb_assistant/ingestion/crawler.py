@@ -87,7 +87,8 @@ def crawl(
         domain.strip().lower().removeprefix("www.") for domain in spa_domains if domain.strip()
     }
 
-    queue: deque[str] = deque()
+    host_order: deque[str] = deque()
+    host_queues: dict[str, deque[str]] = {}
     seen: set[str] = set()
 
     def enqueue(raw_url: str) -> None:
@@ -99,7 +100,11 @@ def crawl(
         if spa_fetcher is None and _should_use_spa_fetcher(candidate, spa_domain_set):
             return
         seen.add(candidate)
-        queue.append(candidate)
+        host = (urlsplit(candidate).hostname or "").lower()
+        bucket = host_queues.setdefault(host, deque())
+        if not bucket:
+            host_order.append(host)
+        bucket.append(candidate)
 
     for raw_seed in seed_urls:
         enqueue(raw_seed)
@@ -108,8 +113,12 @@ def crawl(
     saved_urls: set[str] = set()
     fetched_count = 0
 
-    while queue and fetched_count < max_pages:
-        url = queue.popleft()
+    while host_order and fetched_count < max_pages:
+        host = host_order.popleft()
+        bucket = host_queues[host]
+        url = bucket.popleft()
+        if bucket:
+            host_order.append(host)
         fetched_count += 1
 
         active_fetcher = (
