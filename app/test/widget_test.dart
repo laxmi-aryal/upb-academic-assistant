@@ -24,11 +24,7 @@ void main() {
   });
 
   testWidgets('UpbAssistantApp renders chat screen title', (tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: UpbAssistantApp(),
-      ),
-    );
+    await tester.pumpWidget(const ProviderScope(child: UpbAssistantApp()));
 
     expect(find.text('UPB Academic Assistant'), findsOneWidget);
   });

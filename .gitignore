@@ -15,7 +15,7 @@ build/
 *.egg-info/
 
 # Local scraped data
-data/
+/data/
 *.jsonl
 
 # Flutter

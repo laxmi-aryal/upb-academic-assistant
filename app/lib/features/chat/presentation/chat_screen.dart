@@ -11,9 +11,7 @@ class ChatScreen extends ConsumerWidget {
     final config = ref.watch(appConfigProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('UPB Academic Assistant'),
-      ),
+      appBar: AppBar(title: const Text('UPB Academic Assistant')),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
