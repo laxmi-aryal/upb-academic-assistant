@@ -1,30 +1,35 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
-import 'package:upb_assistant/main.dart';
+import 'package:upb_assistant/app.dart';
+import 'package:upb_assistant/core/config/app_config.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('AppConfig uses 10.0.2.2 on Android and localhost on Web', () {
+    expect(
+      AppConfig.defaultApiBaseUrl(
+        isWeb: false,
+        platform: TargetPlatform.android,
+      ),
+      'http://10.0.2.2:8000',
+    );
+    expect(
+      AppConfig.defaultApiBaseUrl(
+        isWeb: true,
+        platform: TargetPlatform.android,
+      ),
+      'http://localhost:8000',
+    );
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('UpbAssistantApp renders chat screen title', (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: UpbAssistantApp(),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('UPB Academic Assistant'), findsOneWidget);
   });
 }
