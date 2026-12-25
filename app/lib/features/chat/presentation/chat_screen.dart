@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:upb_assistant/core/theme/app_theme.dart';
 import 'package:upb_assistant/features/chat/presentation/chat_controller.dart';
 import 'package:upb_assistant/features/chat/presentation/chat_input_bar.dart';
 import 'package:upb_assistant/features/chat/presentation/chat_state.dart';
+import 'package:upb_assistant/features/chat/presentation/empty_chat_view.dart';
 import 'package:upb_assistant/features/chat/presentation/message_bubble.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({super.key});
+  const ChatScreen({super.key, this.onOpenUrl});
+
+  final Future<void> Function(Uri uri)? onOpenUrl;
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -43,6 +47,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatControllerProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     ref.listen<ChatState>(chatControllerProvider, (previous, next) {
       final previousCount = previous?.messages.length ?? 0;
@@ -60,6 +65,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       appBar: AppBar(
         title: const Text('UPB Academic Assistant'),
         actions: [
+          IconButton(
+            tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+            onPressed: () => ref
+                .read(themeModeProvider.notifier)
+                .toggle(Theme.of(context).brightness),
+            icon: Icon(
+              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+            ),
+          ),
           if (chatState.messages.isNotEmpty)
             IconButton(
               tooltip: 'Clear chat',
@@ -74,7 +88,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         children: [
           Expanded(
             child: chatState.messages.isEmpty
-                ? const _EmptyPlaceholder()
+                ? EmptyChatView(
+                    onSelectPrompt: (question) => ref
+                        .read(chatControllerProvider.notifier)
+                        .sendMessage(question),
+                  )
                 : SelectionArea(
                     child: ListView.separated(
                       controller: _scrollController,
@@ -92,6 +110,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             child: MessageBubble(
                               key: ValueKey(message.id),
                               message: message,
+                              onOpenUrl: widget.onOpenUrl,
                             ),
                           ),
                         );
@@ -111,45 +130,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ref.read(chatControllerProvider.notifier).sendMessage(question),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _EmptyPlaceholder extends StatelessWidget {
-  const _EmptyPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.school_outlined, size: 48, color: colorScheme.primary),
-              const SizedBox(height: 12),
-              Text(
-                'How can I help you today?',
-                style: theme.textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Ask in Portuguese or English about UPB schools, libraries, MFA, and campus services.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
