@@ -60,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_credentials=False,
             allow_methods=["GET", "POST", "OPTIONS"],
             allow_headers=["Content-Type", "Accept"],
+            expose_headers=["Retry-After"],
         )
 
     @application.get("/health", response_model=HealthResponse, tags=["system"])

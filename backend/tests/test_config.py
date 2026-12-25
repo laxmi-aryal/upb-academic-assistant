@@ -51,3 +51,24 @@ def test_settings_reject_invalid_rate_limit_and_retrieval_bounds() -> None:
         Settings(_env_file=None, rate_limit_requests=0)
     with pytest.raises(ValidationError):
         Settings(_env_file=None, retrieval_min_similarity=1.5)
+
+
+def test_database_url_normalizes_postgres_schemes() -> None:
+    neon = Settings(
+        _env_file=None,
+        database_url="postgresql://user:pass@ep-demo.neon.tech/neondb?sslmode=require",
+    )
+    assert neon.database_url == (
+        "postgresql+psycopg://user:pass@ep-demo.neon.tech/neondb?sslmode=require"
+    )
+
+    legacy = Settings(_env_file=None, database_url="postgres://user:pass@host:5432/db")
+    assert legacy.database_url == "postgresql+psycopg://user:pass@host:5432/db"
+
+    already_psycopg = Settings(
+        _env_file=None, database_url="postgresql+psycopg://user:pass@host:5432/db"
+    )
+    assert already_psycopg.database_url == "postgresql+psycopg://user:pass@host:5432/db"
+
+    sqlite = Settings(_env_file=None, database_url="sqlite:///:memory:")
+    assert sqlite.database_url == "sqlite:///:memory:"
