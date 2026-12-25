@@ -9,7 +9,9 @@ import 'package:upb_assistant/features/chat/presentation/empty_chat_view.dart';
 import 'package:upb_assistant/features/chat/presentation/message_bubble.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({super.key});
+  const ChatScreen({super.key, this.onOpenUrl});
+
+  final Future<void> Function(Uri uri)? onOpenUrl;
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -108,6 +110,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             child: MessageBubble(
                               key: ValueKey(message.id),
                               message: message,
+                              onOpenUrl: widget.onOpenUrl,
                             ),
                           ),
                         );
