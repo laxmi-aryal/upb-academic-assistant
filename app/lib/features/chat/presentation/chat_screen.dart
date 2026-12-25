@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:upb_assistant/core/theme/app_theme.dart';
 import 'package:upb_assistant/features/chat/presentation/chat_controller.dart';
 import 'package:upb_assistant/features/chat/presentation/chat_input_bar.dart';
 import 'package:upb_assistant/features/chat/presentation/chat_state.dart';
@@ -43,6 +44,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatControllerProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     ref.listen<ChatState>(chatControllerProvider, (previous, next) {
       final previousCount = previous?.messages.length ?? 0;
@@ -60,6 +62,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       appBar: AppBar(
         title: const Text('UPB Academic Assistant'),
         actions: [
+          IconButton(
+            tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+            onPressed: () => ref
+                .read(themeModeProvider.notifier)
+                .toggle(Theme.of(context).brightness),
+            icon: Icon(
+              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+            ),
+          ),
           if (chatState.messages.isNotEmpty)
             IconButton(
               tooltip: 'Clear chat',
