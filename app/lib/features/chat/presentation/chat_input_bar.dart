@@ -31,10 +31,12 @@ class _ChatInputBarState extends State<ChatInputBar> {
         final isEnter =
             event.logicalKey == LogicalKeyboardKey.enter ||
             event.logicalKey == LogicalKeyboardKey.numpadEnter;
-        if (event is KeyDownEvent &&
+        if ((event is KeyDownEvent || event is KeyRepeatEvent) &&
             isEnter &&
             !HardwareKeyboard.instance.isShiftPressed) {
-          _submit();
+          if (event is KeyDownEvent) {
+            _submit();
+          }
           return KeyEventResult.handled;
         }
         return KeyEventResult.ignored;
@@ -99,8 +101,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                       maxLines: 4,
                       maxLength: ChatInputBar.maxQuestionLength,
                       keyboardType: TextInputType.multiline,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _submit(),
+                      textInputAction: TextInputAction.newline,
                       buildCounter:
                           (
                             _, {

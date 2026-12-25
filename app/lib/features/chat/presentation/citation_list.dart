@@ -8,7 +8,8 @@ Future<void> openExternalUrl(
   Future<void> Function(Uri uri)? onOpenUrl,
 }) async {
   final uri = Uri.tryParse(rawUrl.trim());
-  if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+  const allowedSchemes = {'http', 'https', 'mailto'};
+  if (uri == null || !allowedSchemes.contains(uri.scheme)) {
     return;
   }
   if (onOpenUrl != null) {
