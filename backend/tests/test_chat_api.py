@@ -444,3 +444,94 @@ def test_chat_returns_503_when_api_key_missing(seeded_db: Session) -> None:
 
     response = TestClient(app).post("/api/v1/chat", json={"question": "Propinas?"})
     assert response.status_code == 503
+    assert response.json() == {"detail": "AI service is temporarily unavailable."}
+
+
+def test_rate_limiter_blocks_spoofed_forwarded_for_and_prefers_cf_ip(seeded_db: Session) -> None:
+    limiter = SlidingWindowRateLimiter(max_requests=1, window_seconds=60.0, clock_fn=lambda: 100.0)
+    app, _, _ = _build_test_app(seeded_db)
+    app.dependency_overrides[get_rate_limiter] = lambda: limiter
+    client = TestClient(app)
+
+    assert (
+        client.post(
+            "/api/v1/chat",
+            json={"question": "Propinas?"},
+            headers={"X-Forwarded-For": "1.1.1.1, 203.0.113.10"},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            "/api/v1/chat",
+            json={"question": "Propinas?"},
+            headers={"X-Forwarded-For": "9.9.9.9, 203.0.113.10"},
+        ).status_code
+        == 429
+    )
+
+    assert (
+        client.post(
+            "/api/v1/chat",
+            json={"question": "Propinas?"},
+            headers={"CF-Connecting-IP": "198.51.100.5", "X-Forwarded-For": "8.8.8.8"},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            "/api/v1/chat",
+            json={"question": "Propinas?"},
+            headers={"CF-Connecting-IP": "198.51.100.5", "X-Forwarded-For": "7.7.7.7"},
+        ).status_code
+        == 429
+    )
+
+
+def test_rate_limiter_bounds_tracked_keys_in_memory() -> None:
+    limiter = SlidingWindowRateLimiter(
+        max_requests=5,
+        window_seconds=60.0,
+        max_tracked_keys=3,
+        clock_fn=lambda: 100.0,
+    )
+    for idx in range(5):
+        allowed, _ = limiter.allow(f"198.51.100.{idx}")
+        assert allowed is True
+
+    assert len(limiter._hits) == 3
+    assert "198.51.100.0" not in limiter._hits
+    assert "198.51.100.4" in limiter._hits
+
+
+def test_security_headers_and_payload_size_limit(seeded_db: Session) -> None:
+    app, _, _ = _build_test_app(seeded_db)
+    client = TestClient(app)
+
+    ok_response = client.post("/api/v1/chat", json={"question": "Propinas?"})
+    assert ok_response.status_code == 200
+    assert ok_response.headers["x-content-type-options"] == "nosniff"
+    assert ok_response.headers["x-frame-options"] == "DENY"
+    assert ok_response.headers["referrer-policy"] == "no-referrer"
+    assert "permissions-policy" in ok_response.headers
+
+    oversized_body = b'{"question":"' + (b"a" * 20_000) + b'"}'
+    too_large = client.post(
+        "/api/v1/chat",
+        content=oversized_body,
+        headers={"Content-Type": "application/json"},
+    )
+    assert too_large.status_code == 413
+    assert too_large.headers["x-content-type-options"] == "nosniff"
+
+
+def test_production_hides_openapi_docs() -> None:
+    prod_app = create_app(Settings(_env_file=None, app_env="production"))
+    prod_client = TestClient(prod_app)
+    assert prod_client.get("/docs").status_code == 404
+    assert prod_client.get("/redoc").status_code == 404
+    assert prod_client.get("/openapi.json").status_code == 404
+
+    dev_app = create_app(Settings(_env_file=None, app_env="development"))
+    dev_client = TestClient(dev_app)
+    assert dev_client.get("/openapi.json").status_code == 200

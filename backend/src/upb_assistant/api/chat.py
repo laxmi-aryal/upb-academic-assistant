@@ -45,7 +45,7 @@ def get_embedding_provider(
         except (ValueError, NotImplementedError) as exc:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Embedding provider is not configured: {exc}",
+                detail="AI service is temporarily unavailable.",
             ) from exc
         request.app.state.embedder = provider
     return provider
@@ -62,7 +62,7 @@ def get_llm_provider(
         except (ValueError, NotImplementedError) as exc:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"LLM provider is not configured: {exc}",
+                detail="AI service is temporarily unavailable.",
             ) from exc
         request.app.state.llm = provider
     return provider
