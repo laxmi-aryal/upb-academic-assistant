@@ -444,3 +444,60 @@ def test_chat_returns_503_when_api_key_missing(seeded_db: Session) -> None:
 
     response = TestClient(app).post("/api/v1/chat", json={"question": "Propinas?"})
     assert response.status_code == 503
+
+
+def test_rate_limiter_blocks_spoofed_forwarded_for_and_prefers_cf_ip(seeded_db: Session) -> None:
+    limiter = SlidingWindowRateLimiter(max_requests=1, window_seconds=60.0, clock_fn=lambda: 100.0)
+    app, _, _ = _build_test_app(seeded_db)
+    app.dependency_overrides[get_rate_limiter] = lambda: limiter
+    client = TestClient(app)
+
+    assert (
+        client.post(
+            "/api/v1/chat",
+            json={"question": "Propinas?"},
+            headers={"X-Forwarded-For": "1.1.1.1, 203.0.113.10"},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            "/api/v1/chat",
+            json={"question": "Propinas?"},
+            headers={"X-Forwarded-For": "9.9.9.9, 203.0.113.10"},
+        ).status_code
+        == 429
+    )
+
+    assert (
+        client.post(
+            "/api/v1/chat",
+            json={"question": "Propinas?"},
+            headers={"CF-Connecting-IP": "198.51.100.5", "X-Forwarded-For": "8.8.8.8"},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            "/api/v1/chat",
+            json={"question": "Propinas?"},
+            headers={"CF-Connecting-IP": "198.51.100.5", "X-Forwarded-For": "7.7.7.7"},
+        ).status_code
+        == 429
+    )
+
+
+def test_rate_limiter_bounds_tracked_keys_in_memory() -> None:
+    limiter = SlidingWindowRateLimiter(
+        max_requests=5,
+        window_seconds=60.0,
+        max_tracked_keys=3,
+        clock_fn=lambda: 100.0,
+    )
+    for idx in range(5):
+        allowed, _ = limiter.allow(f"198.51.100.{idx}")
+        assert allowed is True
+
+    assert len(limiter._hits) == 3
+    assert "198.51.100.0" not in limiter._hits
+    assert "198.51.100.4" in limiter._hits
