@@ -444,6 +444,7 @@ def test_chat_returns_503_when_api_key_missing(seeded_db: Session) -> None:
 
     response = TestClient(app).post("/api/v1/chat", json={"question": "Propinas?"})
     assert response.status_code == 503
+    assert response.json() == {"detail": "AI service is temporarily unavailable."}
 
 
 def test_rate_limiter_blocks_spoofed_forwarded_for_and_prefers_cf_ip(seeded_db: Session) -> None:
@@ -501,3 +502,36 @@ def test_rate_limiter_bounds_tracked_keys_in_memory() -> None:
     assert len(limiter._hits) == 3
     assert "198.51.100.0" not in limiter._hits
     assert "198.51.100.4" in limiter._hits
+
+
+def test_security_headers_and_payload_size_limit(seeded_db: Session) -> None:
+    app, _, _ = _build_test_app(seeded_db)
+    client = TestClient(app)
+
+    ok_response = client.post("/api/v1/chat", json={"question": "Propinas?"})
+    assert ok_response.status_code == 200
+    assert ok_response.headers["x-content-type-options"] == "nosniff"
+    assert ok_response.headers["x-frame-options"] == "DENY"
+    assert ok_response.headers["referrer-policy"] == "no-referrer"
+    assert "permissions-policy" in ok_response.headers
+
+    oversized_body = b'{"question":"' + (b"a" * 20_000) + b'"}'
+    too_large = client.post(
+        "/api/v1/chat",
+        content=oversized_body,
+        headers={"Content-Type": "application/json"},
+    )
+    assert too_large.status_code == 413
+    assert too_large.headers["x-content-type-options"] == "nosniff"
+
+
+def test_production_hides_openapi_docs() -> None:
+    prod_app = create_app(Settings(_env_file=None, app_env="production"))
+    prod_client = TestClient(prod_app)
+    assert prod_client.get("/docs").status_code == 404
+    assert prod_client.get("/redoc").status_code == 404
+    assert prod_client.get("/openapi.json").status_code == 404
+
+    dev_app = create_app(Settings(_env_file=None, app_env="development"))
+    dev_client = TestClient(dev_app)
+    assert dev_client.get("/openapi.json").status_code == 200

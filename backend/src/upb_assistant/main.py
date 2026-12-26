@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from upb_assistant import __version__
 from upb_assistant.api.chat import router as chat_router
 from upb_assistant.api.rate_limit import SlidingWindowRateLimiter
+from upb_assistant.api.security import SecurityMiddleware
 from upb_assistant.config import Settings, get_settings
 from upb_assistant.db.session import check_db_connection
 
@@ -41,10 +42,14 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or get_settings()
+    is_production = resolved_settings.app_env == "production"
     application = FastAPI(
         title=resolved_settings.app_name,
         version=__version__,
         lifespan=lifespan,
+        docs_url=None if is_production else "/docs",
+        redoc_url=None if is_production else "/redoc",
+        openapi_url=None if is_production else "/openapi.json",
     )
     application.state.embedder = None
     application.state.llm = None
@@ -52,6 +57,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         max_requests=resolved_settings.rate_limit_requests,
         window_seconds=resolved_settings.rate_limit_window_seconds,
     )
+
+    application.add_middleware(SecurityMiddleware)
 
     if resolved_settings.cors_origin_list:
         application.add_middleware(
