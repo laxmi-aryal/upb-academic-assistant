@@ -81,6 +81,7 @@ def test_build_rag_prompt_deduplicates_citations_and_preserves_pdf_pages() -> No
 
     assert "<context>" in rag_prompt.user_prompt
     assert "<question>\nHow do I pay tuition fees?\n</question>" in rag_prompt.user_prompt
+    assert "Answer in English using only <context>" in rag_prompt.user_prompt
     assert rag_prompt.user_prompt.count("[1] Propinas ESTiG") == 2
     assert "[2] Regulamento Académico (p. 3)" in rag_prompt.user_prompt
 
@@ -92,6 +93,7 @@ def test_build_rag_prompt_rejects_blank_question_and_handles_empty_chunks() -> N
     rag_prompt = build_rag_prompt("Qual é o horário?", [])
     assert rag_prompt.citations == []
     assert "No relevant UPB sources found." in rag_prompt.user_prompt
+    assert "Answer in Portuguese using only <context>" in rag_prompt.user_prompt
 
 
 def test_no_context_fallback_matches_pt_and_en_question_language() -> None:
@@ -101,6 +103,7 @@ def test_no_context_fallback_matches_pt_and_en_question_language() -> None:
 
     assert detect_question_language("Who won the 2022 World Cup?") == "en"
     assert detect_question_language("How do I setup MFA?") == "en"
+    assert detect_question_language("Hi!") == "en"
     assert build_no_context_fallback("Who won the World Cup?") == NO_CONTEXT_FALLBACK_EN
 
 
