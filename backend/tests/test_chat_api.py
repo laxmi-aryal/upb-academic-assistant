@@ -263,6 +263,7 @@ def test_chat_stream_emits_citations_deltas_and_done(seeded_db: Session) -> None
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     assert response.headers["cache-control"] == "no-cache"
+    assert response.headers["x-accel-buffering"] == "no"
 
     events = _parse_sse_events(response.text)
     assert [name for name, _ in events] == ["citations", "delta", "delta", "done"]
@@ -423,6 +424,13 @@ def test_cors_preflight_and_lifespan_cleanup(seeded_db: Session) -> None:
             },
         )
         assert "access-control-allow-origin" not in disallowed.headers
+
+        actual = client.post(
+            "/api/v1/chat",
+            json={"question": "How do I pay tuition fees?"},
+            headers={"Origin": "http://localhost:3000"},
+        )
+        assert actual.headers.get("access-control-expose-headers") == "Retry-After"
 
     assert embedder.closed is True
     assert llm.closed is True

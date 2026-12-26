@@ -28,7 +28,10 @@ from upb_assistant.retrieval import RetrievedChunk, retrieve_chunks
 
 router = APIRouter(prefix="/api/v1", tags=["chat"])
 
-SSE_HEADERS = {"Cache-Control": "no-cache"}
+SSE_HEADERS = {
+    "Cache-Control": "no-cache",
+    "X-Accel-Buffering": "no",
+}
 
 
 def get_embedding_provider(
