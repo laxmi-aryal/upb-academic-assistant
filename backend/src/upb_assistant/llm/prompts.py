@@ -47,6 +47,9 @@ PT_QUESTION_WORDS = {
 }
 
 EN_QUESTION_WORDS = {
+    "hello",
+    "hi",
+    "thanks",
     "what",
     "how",
     "where",
@@ -209,10 +212,18 @@ def build_rag_prompt(
     context_block = build_context_block(chunks, citations)
     context_body = context_block if context_block else "No relevant UPB sources found."
 
+    language = detect_question_language(cleaned_question)
+    reply_language = "English" if language == "en" else "Portuguese"
     user_prompt = (
         f"<context>\n{context_body}\n</context>\n\n"
         f"<question>\n{cleaned_question}\n</question>\n\n"
-        "Answer the question using only <context> and cite sources with [n]."
+        f"Answer in {reply_language} using only <context> and cite sources with [n]."
+    )
+
+    return RagPrompt(
+        system_prompt=SYSTEM_PROMPT,
+        user_prompt=user_prompt,
+        citations=citations,
     )
 
     return RagPrompt(
