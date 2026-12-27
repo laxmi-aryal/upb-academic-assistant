@@ -47,10 +47,11 @@ Measured with `python -m upb_assistant.retrieval.eval --show-misses` on `backend
 ## Run Locally
 
 ### 1. Database & Environment
-```bash
-cp .env.example .env   # add your GEMINI_API_KEY
+```bat
+copy .env.example .env
 docker compose up -d
 ```
+*(Edit `.env` and add your `GEMINI_API_KEY`.)*
 
 ### 2. Backend & Ingestion
 ```bash
@@ -78,13 +79,6 @@ cd backend && ruff check . && ruff format --check . && pytest -v
 # Frontend (20 tests)
 cd app && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test
 ```
-
-## Planned for v2
-
-- Curated student-life knowledge base (manual Markdown/PDF ingestion for SAS canteens, dorms, scholarships, student cards, course transfers, and exam links) + stripping repeated SPA navigation menus during parsing.
-- Hybrid search (`pgvector` + PostgreSQL full-text search) and query rewriting for casual/follow-up student questions.
-- Filter displayed source chips to only the sources actually cited in the answer.
-- Local Ollama provider implementation (`LLMProvider` / `EmbeddingProvider` interfaces and config hook are already in place).
 
 ## License
 
