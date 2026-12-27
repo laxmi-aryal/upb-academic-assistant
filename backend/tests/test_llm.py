@@ -380,3 +380,27 @@ def test_create_llm_provider_factory() -> None:
     ollama_settings = Settings(_env_file=None, llm_provider="ollama")
     with pytest.raises(NotImplementedError):
         create_llm_provider(ollama_settings)
+
+
+def test_extract_citations_disambiguates_duplicate_titles() -> None:
+    chunks = [
+        _chunk(
+            chunk_id=1,
+            url="https://estig.unipb.pt/",
+            title="ESTiG - Site ESTiG",
+            content="Página inicial da ESTiG.",
+        ),
+        _chunk(
+            chunk_id=2,
+            url="https://estig.unipb.pt/en",
+            title="ESTiG - Site ESTiG",
+            content="ESTiG homepage in English.",
+        ),
+    ]
+
+    rag_prompt = build_rag_prompt("What is ESTiG?", chunks)
+
+    assert [item.title for item in rag_prompt.citations] == [
+        "ESTiG - Site ESTiG",
+        "ESTiG - Site ESTiG (/en)",
+    ]
