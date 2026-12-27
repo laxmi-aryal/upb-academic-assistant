@@ -23,7 +23,7 @@ class BrowserFetcher:
     def __init__(
         self,
         delay_seconds: float = 1.0,
-        timeout_seconds: float = 15.0,
+        timeout_seconds: float = 30.0,
         user_agent: str = DEFAULT_USER_AGENT,
         wait_until: str = "networkidle",
         playwright_factory: Callable[[], Any] | None = None,
